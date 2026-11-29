@@ -29,12 +29,13 @@ function toE164(raw: string) {
   return `+${s}`;
 }
 
-export function SignIn({ next, enabled, signUp = false, invitedBy }: { next: string; enabled: Enabled; signUp?: boolean; invitedBy?: string }) {
+export function SignIn({ next, enabled, signUp = false, invitedBy, failed = false }: { next: string; enabled: Enabled; signUp?: boolean; invitedBy?: string; failed?: boolean }) {
   const t = useT();
   // New people (sign-up buttons, invite links) go straight to creating an account when email is the only way in
   const onlyEmail = !enabled.google && !enabled.apple && !enabled.line && !enabled.whatsapp;
   const [mode, setMode] = useState<Mode>(signUp && onlyEmail ? "email" : "menu");
-  const [err, setErr] = useState("");
+  // Back from a Google/Apple/LINE sign-in that failed (see errorCallbackURL below)
+  const [err, setErr] = useState(failed ? t("socialFailed") : "");
   const [busy, setBusy] = useState(false);
 
   async function run(fn: () => Promise<{ error?: { message?: string } | null } | void>) {
@@ -71,7 +72,18 @@ export function SignIn({ next, enabled, signUp = false, invitedBy }: { next: str
     // Google refuses sign-in inside app web views, so the iOS app does it in Safari and comes back
     if (n?.Browser && provider === "google")
       return run(() => n.Browser!.open({ url: `${window.location.origin}/native-login?provider=google&next=${encodeURIComponent(next)}` }));
-    return run(() => authClient.signIn.social({ provider, callbackURL: next }));
+    // Google refuses sign-in inside in-app browsers. LINE can reopen the page in the phone's own browser; others can't.
+    const ua = navigator.userAgent;
+    if (provider === "google" && / Line\//.test(ua)) {
+      const u = new URL(window.location.href);
+      u.searchParams.set("openExternalBrowser", "1");
+      window.location.href = u.toString();
+      return;
+    }
+    if (provider === "google" && /FBAN|FBAV|Instagram/.test(ua)) return setErr(t("socialFailed"));
+    // A failed sign-in comes back here with the invite (next) kept, instead of the bare error page
+    const errorCallbackURL = `/sign-in?next=${encodeURIComponent(next)}&error=1`;
+    return run(() => authClient.signIn.social({ provider, callbackURL: next, errorCallbackURL }));
   };
 
   return (

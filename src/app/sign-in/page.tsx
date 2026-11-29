@@ -9,8 +9,8 @@ import { SignIn } from "./sign-in";
  * `?mode=signup` (the public pages' "start free" buttons) and invite links open account creation directly,
  * and an invitee sees which family invited them instead of a bare sign-in screen.
  */
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
-  const { next, mode } = await searchParams;
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string; error?: string }> }) {
+  const { next, mode, error } = await searchParams;
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
   if (await getUser()) redirect(safeNext);
   const code = safeNext.match(/^\/join\/([a-z0-9]+)$/)?.[1];
@@ -25,6 +25,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       enabled={{ ...providers, whatsapp: whatsappEnabled }}
       signUp={mode === "signup" || !!invite}
       invitedBy={invite?.family}
+      failed={!!error}
     />
   );
 }

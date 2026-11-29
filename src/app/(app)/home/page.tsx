@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Banknote, Barcode as BarcodeIcon, Camera, Check, HandCoins, Hourglass, MessageCircle, Users, Wallet, HeartHandshake, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { balanceOf, familyPotBalance, getLang, getT, requireCtx, type Member } from "@/lib/ctx";
-import { day, money, monthLabel, monthStart } from "@/lib/format";
+import { day, money, monthLabel, monthStart, TZ } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import type { T } from "@/lib/i18n";
 import { ackCash, ackRecord, confirmCash, deleteCash } from "../../actions";
@@ -147,6 +147,13 @@ function CaretakerHome({ me, t, lang, carrier }: { me: Member; t: T; lang: strin
         <FirstSteps t={t} />
       ) : (
         <>
+          {/* Sunday: ask the employer to look at the week together (shown big in Chinese) */}
+          {new Date().toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }) === "Sun" && (
+            <Link href="/phrases?p=weekly-check" className="flex items-center gap-3 rounded-3xl bg-accent-soft px-[18px] py-4 text-base font-bold text-accent-ink">
+              <MessageCircle size={22} className="shrink-0" />
+              <span className="min-w-0 flex-1">{t("weeklyCaretaker")}</span>
+            </Link>
+          )}
           {/* Running low: one tap opens 「錢快用完了，可以再補一點嗎？」 big in Chinese for the employer */}
           {b.left < low && pending.length === 0 && (
             <Link href="/phrases?p=running-low" className="flex items-center gap-3 rounded-3xl bg-warn-soft px-[18px] py-4 text-base font-bold">
@@ -222,11 +229,16 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
       title: c.name,
       caretaker: true,
       b: balanceOf(c.id),
+      // Spending in the last 7 days, for the Sunday "look at the week together" card
+      week: db.prepare("select count(*) as n, coalesce(sum(amount),0) as total from expense where member_id = ? and spent_at >= ?").get(c.id, Date.now() - 7 * 86400e3) as { n: number; total: number },
       // Fewer than two handovers so far: the first-handover phrases card is shown
       newbie: (db.prepare("select count(*) as n from cash where caretaker_id = ? and given_by != caretaker_id").get(c.id) as { n: number }).n < 2,
     })),
-    ...(caretakers.length === 0 || potUsed ? [{ id: me.id, title: t("myCash"), caretaker: false, b: familyPotBalance(me.family_id), newbie: false }] : []),
+    ...(caretakers.length === 0 || potUsed ? [{ id: me.id, title: t("myCash"), caretaker: false, b: familyPotBalance(me.family_id), newbie: false, week: { n: 0, total: 0 } }] : []),
   ];
+
+  // Sunday in Taiwan: the weekly five minutes together
+  const sunday = new Date().toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }) === "Sun";
 
   const inviteCard = caretakers.length === 0 && (
     <section className="card space-y-4 py-6 text-center">
@@ -283,6 +295,21 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
               <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("firstHandover", { name: h.title })}</span>
               <span className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-sm font-bold text-on-accent">{t("showHer")}</span>
             </Link>
+          )}
+          {/* Sunday: look at the week together, five minutes, with the sentence to show her */}
+          {sunday && h.caretaker && !h.newbie && h.week.n > 0 && (
+            <section className="card space-y-3">
+              <p className="text-base font-bold">{t("weeklyTitle")}</p>
+              <p className="text-base text-muted">{t("weeklyLine", { name: h.title, n: h.week.n, amount: money(h.week.total, me.currency) })}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Link href={`/phrases?for=${h.id}&p=weekly-check`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-4 text-base font-bold text-on-accent">
+                  <MessageCircle size={18} /> {t("showHer")}
+                </Link>
+                <Link href={`/history?who=${h.id}`} className="flex min-h-12 items-center justify-center rounded-full bg-card px-4 text-base font-bold [box-shadow:var(--shadow)]">
+                  {t("weeklyDetails")}
+                </Link>
+              </div>
+            </section>
           )}
           {/* One row: add household cash wide; expense (and, for a caretaker, other costs) as short side buttons */}
           <div className={`grid gap-2 ${h.caretaker ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>

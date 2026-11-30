@@ -39,14 +39,14 @@ const SELECT = `select a.*, m.name as actor from audit a left join member m on m
 /** History of one entry, newest first, filtered to what this member may see. */
 export function historyOf(entityId: string, me: { id: string; role: string; family_id: string }) {
   return db
-    .prepare(`${SELECT} where a.family_id = ? and a.entity_id = ? and (? = 'admin' or a.subject_id = ?) order by a.at desc`)
+    .prepare(`${SELECT} where a.family_id = ? and a.entity_id = ? and (? = 'admin' or a.entity in ('cash', 'expense') or a.subject_id = ?) order by a.at desc`)
     .all(me.family_id, entityId, me.role, me.id) as AuditRow[];
 }
 
 /** The family's recent changes, newest first. Caretakers only see changes to their own cash and expenses. */
 export function familyActivity(me: { id: string; role: string; family_id: string }, limit = 200) {
   return db
-    .prepare(`${SELECT} where a.family_id = ? and (? = 'admin' or a.subject_id = ?) order by a.at desc limit ?`)
+    .prepare(`${SELECT} where a.family_id = ? and (? = 'admin' or a.entity in ('cash', 'expense') or a.subject_id = ?) order by a.at desc limit ?`)
     .all(me.family_id, me.role, me.id, limit) as AuditRow[];
 }
 

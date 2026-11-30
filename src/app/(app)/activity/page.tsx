@@ -5,7 +5,7 @@ import { BackHeader } from "@/components/ui";
 import { ChangeList } from "@/components/changes";
 import { Empty } from "@/components/rows";
 
-/** Every add, edit, delete and confirmation in the family, newest first. Caretakers see changes to their own entries. */
+/** Every add, edit, delete and confirmation in the family, newest first. Caretakers see every cash and expense change (one household balance), but not salary, health or member changes. */
 export default async function Activity() {
   const { me } = await requireCtx();
   const t = await getT();

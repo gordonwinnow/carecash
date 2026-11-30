@@ -13,7 +13,7 @@ A very simple app for a Taiwanese family (雇主) and their household caretaker 
 2. The caretaker taps **Add expense**, takes a photo of the receipt, enters the amount and picks a category.
 3. Everyone in the family sees one **money left** for the household: all household cash put in, minus everything spent, by anyone, whether or not a caretaker has joined. It is shown monthly (last month's leftover + received this month − spent this month) but is cumulative, because it is real cash. The full history is grouped by month, with receipt photos.
 
-**Edit and history:** tap any entry to change or delete it. Every add, edit, delete, receive and confirm is kept in a change history: shown on the entry itself, and for the whole family under History → the clock button. Caretakers see the history of their own cash and expenses; salary and health history is employers only. Changing an amount asks the other side to confirm again.
+**Edit and history:** tap any entry to change or delete it. Every add, edit, delete, receive and confirm is kept in a change history: shown on the entry itself, and for the whole family under History → the clock button. Everyone sees all of the household's cash and expenses and their history, since the family shares one balance; a caretaker can change only what she added herself. Salary and health history is employers only. Changing an amount asks the other side to confirm again.
 
 **Notifications** (Settings, per person per family):
 - When the household's money left drops below a number: on by default, $1,000.

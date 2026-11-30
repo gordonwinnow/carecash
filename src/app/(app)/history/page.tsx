@@ -34,7 +34,8 @@ export default async function History({ searchParams }: { searchParams: Promise<
     ? (db.prepare("select id, name from member where family_id = ? and role = 'caretaker' order by active desc, created_at").all(me.family_id) as { id: string; name: string }[])
     : [];
   const sp = await searchParams;
-  const who = isAdmin ? (caretakers.find((c) => c.id === sp.who)?.id ?? null) : me.id;
+  // One household balance, so everyone sees every cash and expense entry; employers can narrow it to one caretaker
+  const who = isAdmin ? (caretakers.find((c) => c.id === sp.who)?.id ?? null) : null;
 
   const rows = db
     .prepare(
@@ -100,7 +101,7 @@ export default async function History({ searchParams }: { searchParams: Promise<
           </div>
           <RowList>
             {m.rows.map((r) => {
-              const showWho = isAdmin && !who;
+              const showWho = !who;
               const sub = `${showWho ? `${r.who} · ` : ""}${day(r.at, lang)}`;
               if (r.type === "expense") {
                 const canEdit = isAdmin || r.who_id === me.id;

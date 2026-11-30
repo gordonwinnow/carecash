@@ -12,8 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
   const viaExpense = db
     .prepare(
       `select 1 from expense e join member m on m.family_id = e.family_id
-       where e.photo = ? and m.user_id = ? and m.active = 1
-         and (m.role = 'admin' or m.id = e.member_id)`,
+       where e.photo = ? and m.user_id = ? and m.active = 1`,
     )
     .get(name, user.id);
   const viaRecord = viaExpense
@@ -33,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
           .prepare(
             `select 1 from audit a join member m on m.family_id = a.family_id
              where (a.before like @pat or a.after like @pat) and m.user_id = @user and m.active = 1
-               and (m.role = 'admin' or a.subject_id = m.id)`,
+               and (m.role = 'admin' or a.entity in ('cash', 'expense') or a.subject_id = m.id)`,
           )
           .get({ pat: `%"${name}"%`, user: user.id });
   // The family's e-invoice barcode screenshot: anyone in the family shows it at checkout

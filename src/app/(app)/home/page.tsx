@@ -3,14 +3,12 @@ import { SaveStatus } from "@/components/instant";
 import { Banknote, Barcode as BarcodeIcon, Camera, Check, HandCoins, Hourglass, MessageCircle, Users, Wallet, HeartHandshake, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { getLang, getT, householdBalance, requireCtx, type Member } from "@/lib/ctx";
-import { day, money, monthLabel, monthStart, TZ } from "@/lib/format";
-import { SITE_URL } from "@/lib/site";
+import { day, money, TZ } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { ackCash, ackRecord, confirmCash, deleteCash } from "../../actions";
 import { ActionButton } from "@/components/ui";
 import { Barcode } from "@/components/barcode";
 import { EntryRow, RowList, SectionHead, Empty } from "@/components/rows";
-import { ShareSummary } from "./share";
 
 type Cash = { id: string; amount: number; note: string | null; created_at: number; ack_at: number | null; giver: string; caretaker_id: string };
 type Expense = { id: string; amount: number; category: string; note: string | null; photo: string | null; spent_at: number; who: string; edited_by: string | null };
@@ -229,18 +227,6 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
        where c.family_id = ? and c.ack_at is null and m.role = 'caretaker' group by c.caretaker_id order by m.created_at`,
     )
     .all(me.family_id) as { name: string; total: number }[];
-  const people = caretakers.map((c) => ({
-    id: c.id,
-    name: c.name,
-    // Spending in the last 7 days, for the Sunday "look at the week together" card
-    week: db.prepare("select count(*) as n, coalesce(sum(amount),0) as total from expense where member_id = ? and spent_at >= ?").get(c.id, Date.now() - 7 * 86400e3) as { n: number; total: number },
-    // Fewer than two handovers so far: the first-handover phrases card is shown
-    newbie: (db.prepare("select count(*) as n from cash where caretaker_id = ? and given_by != caretaker_id").get(c.id) as { n: number }).n < 2,
-  }));
-
-  // Sunday in Taiwan: the weekly five minutes together
-  const sunday = new Date().toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }) === "Sun";
-
   const inviteCard = caretakers.length === 0 && (
     <section className="card space-y-4 py-6 text-center">
       <span className="badge mx-auto h-16 w-16 rounded-3xl">
@@ -257,25 +243,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
     </section>
   );
 
-  // This month for the household, for the family summary and the share button
-  const month = { given: b.received, spent: b.spent, left: b.left };
-  // Who put in how much this month: what siblings who share the cost argue about
-  const givers = db
-    .prepare(
-      `select m.name, sum(c.amount) as total from cash c join member m on m.id = c.given_by
-       where c.family_id = ? and c.ack_at >= ? and c.given_by != c.caretaker_id group by c.given_by order by total desc`,
-    )
-    .all(me.family_id, monthStart()) as { name: string; total: number }[];
-  const giversLine = givers.map((g) => `${g.name} ${money(g.total, me.currency)}`).join(" · ");
-  const shareBase = t("shareSummaryText", {
-    family: me.family_name,
-    month: monthLabel(Date.now(), lang),
-    given: money(month.given, me.currency),
-    spent: money(month.spent, me.currency),
-    left: money(month.left, me.currency),
-  });
-  const shareText = giversLine ? `${shareBase.replace(/[:：]\s*$/, "")}（${t("givenByLabel")} ${giversLine}）${shareBase.match(/[:：]\s*$/)?.[0] ?? ""}` : shareBase;
-
+  // Kept short on purpose: the summary, add household cash, recent spending, and the handover phrases
   return (
     <>
       {/* A new family: inviting the caretaker is the first thing to do */}
@@ -288,48 +256,10 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
             <Hourglass size={16} /> {t("waitingFor", { name: w.name, amount: money(w.total, me.currency) })}
           </p>
         ))}
-        {/* One row: add household cash wide; expense (and, with a caretaker, other costs) as short side buttons */}
-        <div className={`grid gap-2 ${people.length ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>
-          <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
-            <Plus size={26} className="shrink-0" /> {t("giveCash")}
-          </Link>
-          <Link href="/expense/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
-            <Camera size={24} /> {t("expenseShort")}
-          </Link>
-          {people.length > 0 && (
-            <Link href="/more/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
-              <Wallet size={24} /> {t("otherShort")}
-            </Link>
-          )}
-        </div>
+        <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
+          <Plus size={26} className="shrink-0" /> {t("giveCash")}
+        </Link>
       </section>
-      {people.map((h) => (
-        <div key={h.id} className="space-y-3 empty:hidden">
-          {/* The first handovers: say the rules in her language, by turning the phone around */}
-          {h.newbie && (
-            <Link href={`/phrases?for=${h.id}&first=1`} className="card flex items-center gap-3 hover:[box-shadow:var(--shadow)]">
-              <span className="badge h-11 w-11 shrink-0 rounded-2xl"><MessageCircle size={22} /></span>
-              <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("firstHandover", { name: h.name })}</span>
-              <span className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-sm font-bold text-on-accent">{t("showHer")}</span>
-            </Link>
-          )}
-          {/* Sunday: look at the week together, five minutes, with the sentence to show her */}
-          {sunday && !h.newbie && h.week.n > 0 && (
-            <section className="card space-y-3">
-              <p className="text-base font-bold">{t("weeklyTitle")}</p>
-              <p className="text-base text-muted">{t("weeklyLine", { name: h.name, n: h.week.n, amount: money(h.week.total, me.currency) })}</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Link href={`/phrases?for=${h.id}&p=weekly-check`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-4 text-base font-bold text-on-accent">
-                  <MessageCircle size={18} /> {t("showHer")}
-                </Link>
-                <Link href={`/history?who=${h.id}`} className="flex min-h-12 items-center justify-center rounded-full bg-card px-4 text-base font-bold [box-shadow:var(--shadow)]">
-                  {t("weeklyDetails")}
-                </Link>
-              </div>
-            </section>
-          )}
-        </div>
-      ))}
       {toConfirm.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("selfAdded", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>
           <ActionButton action={confirmCash.bind(null, c.id)} className="btn-good">
@@ -340,35 +270,12 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
           </ActionButton>
         </PendingCard>
       ))}
-      {caretakers.length > 0 && (
-        <>
-          {/* This month for the whole family, and one tap to send it to siblings who chip in. Shown once money has moved this month */}
-          {(month.given > 0 || month.spent > 0) && <section className="card space-y-3">
-            <p className="text-base font-bold text-muted">{t("monthSummary")}</p>
-            <dl className="tabular grid grid-cols-3 gap-2 text-center">
-              {([["sumGiven", month.given], ["sumSpent", month.spent], ["sumLeft", month.left]] as const).map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-sm font-semibold text-muted">{t(k)}</dt>
-                  <dd className="text-xl font-extrabold">{money(v, me.currency)}</dd>
-                </div>
-              ))}
-            </dl>
-            {givers.length > 0 && (
-              <p className="tabular text-center text-base text-muted">
-                {t("givenByLabel")}: {giversLine}
-              </p>
-            )}
-            <ShareSummary text={shareText} url={`${SITE_URL}/history`} label={t("shareSummary")} copied={t("copied")} />
-          </section>}
-          <Link href={`/phrases?for=${caretakers[0].id}`} className="flex items-center justify-center gap-2 py-1 text-base font-semibold text-accent">
-            <MessageCircle size={18} /> {t("phrasesTitle")}
-          </Link>
-          <Link href="/settings?invite=caretaker#invite" className="flex items-center justify-center gap-2 py-1 text-base font-semibold text-accent">
-            <Plus size={18} /> {t("inviteAnother")}
-          </Link>
-        </>
-      )}
       <ExpenseList title={t("recent")} rows={recent} t={t} lang={lang} currency={me.currency} showWho />
+      {caretakers.length > 0 && (
+        <Link href={`/phrases?for=${caretakers[0].id}`} className="flex items-center justify-center gap-2 py-1 text-base font-semibold text-accent">
+          <MessageCircle size={18} /> {t("phrasesTitle")}
+        </Link>
+      )}
     </>
   );
 }

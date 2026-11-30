@@ -215,14 +215,11 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
     )
     .all(me.family_id) as Cash[];
 
-  // An employer can hold household cash too (the family's own cash pot). Shown when there is no caretaker, or once it is used.
-  // It is shared by all employers: cash any of them put in, minus what any of them paid
-  const potUsed = !!db
-    .prepare(
-      `select 1 from cash where caretaker_id in (select id from member where family_id = @fid and role = 'admin')
-       union select 1 from expense where member_id in (select id from member where family_id = @fid and role = 'admin') limit 1`,
-    )
-    .get({ fid: me.family_id });
+  // An employer can hold household cash too (the family's own cash pot), shared by all employers.
+  // With a caretaker the money is with her, so the pot only shows while it still holds money (or owes some);
+  // otherwise home would show two balances for one household
+  const pot = familyPotBalance(me.family_id);
+  const showPot = caretakers.length === 0 || pot.left !== 0 || pot.pending !== 0;
   const holders = [
     ...caretakers.map((c) => ({
       id: c.id,
@@ -234,7 +231,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
       // Fewer than two handovers so far: the first-handover phrases card is shown
       newbie: (db.prepare("select count(*) as n from cash where caretaker_id = ? and given_by != caretaker_id").get(c.id) as { n: number }).n < 2,
     })),
-    ...(caretakers.length === 0 || potUsed ? [{ id: me.id, title: t("myCash"), caretaker: false, b: familyPotBalance(me.family_id), newbie: false, week: { n: 0, total: 0 } }] : []),
+    ...(showPot ? [{ id: me.id, title: t("myCash"), caretaker: false, b: pot, newbie: false, week: { n: 0, total: 0 } }] : []),
   ];
 
   // Sunday in Taiwan: the weekly five minutes together

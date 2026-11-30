@@ -5,12 +5,16 @@ self.addEventListener("push", (event) => {
     msg = { ...msg, ...event.data.json() };
   } catch {}
   event.waitUntil(
-    self.registration.showNotification(msg.title, {
-      body: msg.body,
-      icon: "/icon-512.png",
-      badge: "/icon-512.png",
-      data: { url: msg.url },
-    }),
+    Promise.all([
+      self.registration.showNotification(msg.title, {
+        body: msg.body,
+        icon: "/icon-512.png",
+        badge: "/icon-512.png",
+        data: { url: msg.url },
+      }),
+      // Something changed in the household: tell open app windows to fetch fresh data
+      self.clients.matchAll({ type: "window" }).then((wins) => wins.forEach((w) => w.postMessage({ type: "refresh" }))),
+    ]),
   );
 });
 

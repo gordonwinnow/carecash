@@ -98,6 +98,7 @@ export function BottomNav({ showMore }: { showMore: boolean }) {
             <Link
               key={href}
               href={href}
+              prefetch
               className={`flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-[13px] font-semibold ${active ? "text-accent" : "text-muted"}`}
             >
               <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${active ? "bg-accent-soft" : ""}`}>

@@ -29,3 +29,5 @@ console.log("\nWeek ending   signups  households  active users");
 for (const w of m.weeks) console.log(`${w.weekEnding}   ${String(w.signups).padStart(7)}  ${String(w.households).padStart(10)}  ${String(w.activeUsers).padStart(12)}`);
 console.log("\nSource                         households  activated  active 7d");
 for (const s of m.sources) console.log(`${s.source.padEnd(30)} ${String(s.households).padStart(10)}  ${String(s.activated).padStart(9)}  ${String(s.activeLast7d).padStart(9)}`);
+console.log("\nSpeed on real phones, last 7 days (ms)   count    median  slowest 10%");
+for (const s of m.speed ?? []) console.log(`${(s.kind + " " + s.route).padEnd(38)} ${String(s.count).padStart(6)}  ${String(s.p50).padStart(8)}  ${String(s.p90).padStart(11)}`);

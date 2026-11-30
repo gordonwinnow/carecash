@@ -28,6 +28,14 @@ function done(to?: string) {
   revalidatePath("/", "layout");
   if (to) redirect(to);
 }
+/**
+ * The id the phone made for a new entry (see components/instant.tsx), so a retried save cannot add it twice.
+ * Anything else gets a fresh id.
+ */
+function clientId(fd: FormData) {
+  const c = String(fd.get("cid") ?? "");
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(c) ? c : newId();
+}
 
 // Row shapes kept in the change history (photos are recorded by name only)
 type CashRow = { id: string; family_id: string; caretaker_id: string; amount: number; note: string | null; created_by: string | null; created_at: number; ack_at: number | null; confirmed_at: number | null };
@@ -173,6 +181,15 @@ export async function removeMember(memberId: string) {
  * - a caretaker records money an employer handed her. It counts at once, and an employer confirms it (confirmed_at).
  */
 export async function giveCash(fd: FormData) {
+  await insertCash(fd);
+  done("/home");
+}
+/** The same, for the instant form: the phone has already moved on, so no redirect. */
+export async function giveCashInstant(fd: FormData) {
+  await insertCash(fd);
+  done();
+}
+async function insertCash(fd: FormData) {
   const { me } = await requireCtx();
   // The chosen day (today keeps the current moment)
   const now = movedDate(fd.get("date"), Date.now());
@@ -183,7 +200,8 @@ export async function giveCash(fd: FormData) {
   const ok = toSelf || db.prepare("select 1 from member where id = ? and family_id = ? and role = ? and active = 1").get(other, me.family_id, wantRole);
   if (!ok) throw new Error("Unknown member");
   const [caretaker, giver, ack] = toSelf ? [me.id, me.id, now] : me.role === "admin" ? [other, me.id, null] : [me.id, other, now];
-  const id = newId();
+  const id = clientId(fd);
+  if (db.prepare("select 1 from cash where id = ?").get(id)) return;
   const amount = amountOf(fd);
   const note = text(fd, "note");
   await watchBalance(
@@ -197,7 +215,6 @@ export async function giveCash(fd: FormData) {
     },
     { actorId: me.id, actorName: me.name, kind: "cash", amount },
   );
-  done("/home");
 }
 
 function getCash(id: string, familyId: string) {
@@ -291,14 +308,25 @@ function payerOf(fd: FormData, me: { id: string; role: string; family_id: string
 }
 
 export async function addExpense(fd: FormData) {
+  await insertExpense(fd);
+  done("/home?saved=1");
+}
+/** The same, for the instant form: the phone has already moved on, so no redirect. */
+export async function addExpenseInstant(fd: FormData) {
+  await insertExpense(fd);
+  done();
+}
+async function insertExpense(fd: FormData) {
   const { me } = await requireCtx();
+  const id = clientId(fd);
+  // Already saved (a retry after the answer got lost)
+  if (db.prepare("select 1 from expense where id = ?").get(id)) return;
   const payer = payerOf(fd, me);
   const category = categoryOf(fd);
   const amount = amountOf(fd);
   const note = text(fd, "note");
   const photo = await savePhoto(fd);
   const now = movedDate(fd.get("date"), Date.now());
-  const id = newId();
   await watchBalance(
     me.family_id,
     payer.id,
@@ -310,7 +338,6 @@ export async function addExpense(fd: FormData) {
     },
     { actorId: me.id, actorName: me.name, kind: "expense", amount, category },
   );
-  done("/home?saved=1");
 }
 
 function getExpense(id: string, familyId: string) {

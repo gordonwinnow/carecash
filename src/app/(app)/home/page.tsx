@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SaveStatus } from "@/components/instant";
 import { Banknote, Barcode as BarcodeIcon, Camera, Check, HandCoins, Hourglass, MessageCircle, Users, Wallet, HeartHandshake, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { getLang, getT, householdBalance, requireCtx, type Member } from "@/lib/ctx";
@@ -45,6 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
           <Check size={22} strokeWidth={2.6} /> {t("expenseSaved")}
         </p>
       )}
+      <SaveStatus />
       {me.role === "caretaker" ? <CaretakerHome me={me} t={t} lang={lang} carrier={carrier} /> : <EmployerHome me={me} t={t} lang={lang} />}
     </div>
   );

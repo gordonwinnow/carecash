@@ -102,8 +102,23 @@ export function metrics(now = Date.now()) {
       weeklyActiveHouseholds: families.filter((f) => f.last_at && f.last_at >= weekStart).length,
     },
     weeks,
+    speed: speed(now),
     sources: [...bySource.entries()].map(([source, v]) => ({ source, ...v })).sort((a, b) => b.households - a.households),
   };
+}
+
+/** How fast the app feels on real phones in the last 7 days: per kind ("tap", "save") and screen, the median and slowest 10%. */
+export function speed(now = Date.now()) {
+  const rows = db.prepare("select kind, route, ms from rum where at >= ? order by kind, route, ms").all(now - WEEK) as { kind: string; route: string; ms: number }[];
+  const groups = new Map<string, number[]>();
+  for (const r of rows) {
+    const k = `${r.kind} ${r.route}`;
+    (groups.get(k) ?? groups.set(k, []).get(k)!).push(r.ms);
+  }
+  const pct = (a: number[], p: number) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
+  return [...groups.entries()]
+    .map(([k, ms]) => ({ kind: k.split(" ")[0], route: k.slice(k.indexOf(" ") + 1), count: ms.length, p50: pct(ms, 0.5), p90: pct(ms, 0.9) }))
+    .sort((a, b) => b.count - a.count);
 }
 
 export type Metrics = ReturnType<typeof metrics>;

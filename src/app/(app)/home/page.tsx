@@ -307,7 +307,7 @@ function BalanceCard({ title, b, t }: { title?: string; b: ReturnType<typeof hou
           <span className="text-[44px] font-extrabold tracking-tight">{b.left < 0 ? "−" : ""}{n(Math.abs(b.left))}</span>
         </span>
       </p>
-      <p className="tabular mt-2 text-right text-base font-semibold text-muted">{t("spentLine", { amount: n(b.spent) })}</p>
+      <p className="tabular mt-2 text-right text-base font-semibold text-muted">{t("spentLine", { amount: n(b.week) })}</p>
     </section>
   );
 }

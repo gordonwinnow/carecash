@@ -95,9 +95,11 @@ function balanceFor(who: string, params: Record<string, string>) {
         (select coalesce(sum(amount),0) from expense where member_id ${who} and spent_at < @m) as carry,
         (select coalesce(sum(amount),0) from cash where caretaker_id ${who} and ack_at >= @m) as received,
         (select coalesce(sum(amount),0) from cash where caretaker_id ${who} and ack_at is null) as pending,
-        (select coalesce(sum(amount),0) from expense where member_id ${who} and spent_at >= @m) as spent`,
+        (select coalesce(sum(amount),0) from expense where member_id ${who} and spent_at >= @m) as spent,
+        (select coalesce(sum(amount),0) from expense where member_id ${who} and spent_at >= @w) as week`,
     )
-    .get({ ...params, m: monthStart() }) as { carry: number; received: number; pending: number; spent: number };
+    // week: spent in the last 7 days, the line under the balance (a month total reads $0 every 1st)
+    .get({ ...params, m: monthStart(), w: Date.now() - 7 * 86400e3 }) as { carry: number; received: number; pending: number; spent: number; week: number };
   return { ...r, left: r.carry + r.received - r.spent };
 }
 

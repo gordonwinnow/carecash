@@ -3,7 +3,7 @@ import { Barcode as BarcodeIcon, Bell, ClipboardCheck, Crown, FlaskConical, Glob
 import { db } from "@/lib/db";
 import { getT, labsOn, requireCtx } from "@/lib/ctx";
 import { LabsSwitch } from "@/components/labs";
-import { removeMember, renameMe, switchFamily } from "../../actions";
+import { changeRole, deleteEmptyFamily, removeMember, renameMe, switchFamily } from "../../actions";
 import { ActionButton, PageTitle, Submit } from "@/components/ui";
 import { ColorPicker, LanguagePicker, SignOutButton } from "@/components/settings";
 import { InvitePanel } from "./invite";
@@ -17,6 +17,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const t = await getT();
   const isAdmin = me.role === "admin";
   const labs = isAdmin && labsOn(me.family_id);
+  // Only this person, nothing recorded: offer to delete it (a caretaker who created a household by mistake)
+  const lonely =
+    isAdmin && !me.demo &&
+    !db.prepare("select 1 from member where family_id = ? and active = 1 and id != ?").get(me.family_id, me.id) &&
+    !["cash", "expense", "record"].some((tbl) => db.prepare(`select 1 from ${tbl} where family_id = ? limit 1`).get(me.family_id));
   const members = db
     .prepare("select id, name, role from member where family_id = ? and active = 1 order by role, created_at")
     .all(me.family_id) as { id: string; name: string; role: string }[];
@@ -70,6 +75,15 @@ export default async function Settings({ searchParams }: { searchParams: Promise
                   <div className="text-sm text-muted">{m.role === "admin" ? t("roleAdmin") : t("roleCaretaker")}</div>
                 </div>
                 {isAdmin && m.id !== me.id && (
+                  <ActionButton
+                    action={changeRole.bind(null, m.id, m.role === "admin" ? "caretaker" : "admin")}
+                    confirm={t("changeRoleConfirm", { name: m.name, role: m.role === "admin" ? t("roleCaretaker") : t("roleAdmin") })}
+                    className="rounded-xl px-3 py-2 text-base font-semibold text-accent-ink"
+                  >
+                    {t("changeRole")}
+                  </ActionButton>
+                )}
+                {isAdmin && m.id !== me.id && (
                   <ActionButton action={removeMember.bind(null, m.id)} confirm={`${t("remove")} ${m.name}?`} className="rounded-xl px-3 py-2 text-base font-semibold text-bad">
                     {t("remove")}
                   </ActionButton>
@@ -79,6 +93,14 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </ul>
         </div>
         {isAdmin && (me.demo ? <p className="rounded-2xl bg-warn-soft p-4 text-base font-semibold">{t("demoNoInvite")}</p> : <InvitePanel auto={invite === "caretaker" || invite === "admin" ? invite : undefined} />)}
+        {lonely && (
+          <div className="space-y-2 rounded-2xl bg-warn-soft p-4">
+            <p className="text-base font-semibold">{t("wrongFamilyHint")}</p>
+            <ActionButton action={deleteEmptyFamily} confirm={`${t("deleteFamily")}?`} className="btn-soft text-bad">
+              {t("deleteFamily")}
+            </ActionButton>
+          </div>
+        )}
         <form action={renameMe} className="space-y-2">
           <label className="label" htmlFor="myname">{t("myName")}</label>
           <div className="flex gap-2">

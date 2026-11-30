@@ -27,6 +27,10 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(to, 308);
   }
   const res = NextResponse.next();
+  // An invite link someone opened: kept for a day, so if sign-in loses the way back (a failed Google try, a new tab),
+  // /start sends them to the invite instead of letting a caretaker create a household of her own
+  const join = req.nextUrl.pathname.match(/^\/join\/([a-z0-9]{12})$/)?.[1];
+  if (join) res.cookies.set("cc_join", join, { maxAge: 24 * 3600, path: "/", sameSite: "lax", httpOnly: true, secure: req.nextUrl.protocol === "https:" });
   const lang = req.nextUrl.searchParams.get("lang");
   if (lang && /^(zh-TW|en|id|vi|tl|th|ja|ko|es|fr)$/.test(lang)) {
     res.cookies.set("lang", lang, { maxAge: 365 * 24 * 3600, path: "/", sameSite: "lax" });

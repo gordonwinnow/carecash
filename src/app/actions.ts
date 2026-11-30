@@ -59,6 +59,13 @@ export async function createFamily(fd: FormData) {
   done("/home");
 }
 
+/** A household with nobody else in it and nothing recorded: what a caretaker gets by creating a family by mistake. */
+function emptyFamily(familyId: string, userId: string) {
+  const others = db.prepare("select count(*) as n from member where family_id = ? and active = 1 and user_id != ?").get(familyId, userId) as { n: number };
+  if (others.n > 0) return false;
+  return !["cash", "expense", "record"].some((tbl) => db.prepare(`select 1 from ${tbl} where family_id = ? limit 1`).get(familyId));
+}
+
 export async function createInvite(role: "admin" | "caretaker") {
   const { me } = await requireAdmin();
   if (me.demo) throw new Error("No invites in the demo");
@@ -93,8 +100,40 @@ export async function joinFamily(code: string, fd: FormData) {
     }
     logChange(inv.family_id, mid, "member", mid, "join", null, { name, role: inv.role });
     db.prepare("delete from invite where code = ?").run(code);
+    // A household she created by mistake before joining (empty, only her in it) is closed
+    for (const m of membershipsOf(user.id)) {
+      if (m.family_id !== inv.family_id && m.role === "admin" && !m.demo && emptyFamily(m.family_id, user.id)) {
+        db.prepare("update member set active = 0 where id = ?").run(m.id);
+        logChange(m.family_id, m.id, "member", m.id, "remove", { name: m.name, role: m.role }, null);
+      }
+    }
   })();
-  (await cookies()).set("fid", inv.family_id, COOKIE);
+  const jar = await cookies();
+  jar.set("fid", inv.family_id, COOKIE);
+  jar.delete("cc_join");
+  done("/home");
+}
+
+/** An employer changes another member between employer and caretaker (someone joined with the wrong invite). */
+export async function changeRole(memberId: string, role: "admin" | "caretaker") {
+  const { me } = await requireAdmin();
+  if (memberId === me.id || (role !== "admin" && role !== "caretaker")) return;
+  const m = db.prepare("select name, role from member where id = ? and family_id = ? and active = 1").get(memberId, me.family_id) as
+    | { name: string; role: string }
+    | undefined;
+  if (!m || m.role === role) return;
+  db.prepare("update member set role = ? where id = ?").run(role, memberId);
+  logChange(me.family_id, me.id, "member", memberId, "update", { name: m.name, role: m.role }, { name: m.name, role });
+  done();
+}
+
+/** Deletes a household made by mistake: only its sole member can, and only while nothing is recorded in it. */
+export async function deleteEmptyFamily() {
+  const { user, me } = await requireAdmin();
+  if (me.demo || !emptyFamily(me.family_id, user.id)) return;
+  db.prepare("update member set active = 0 where id = ?").run(me.id);
+  logChange(me.family_id, me.id, "member", me.id, "remove", { name: me.name, role: me.role }, null);
+  (await cookies()).delete("fid");
   done("/home");
 }
 

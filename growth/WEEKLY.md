@@ -15,6 +15,7 @@ Every @carecash.me post, reply, scheduled post, draft and to-do, with links and 
 Rows live in the artifact's store (`data/social/items`, account totals in `data/social/snapshots`). Any session that posts, schedules or replies adds or updates a row there with ArtifactData, and refreshes view counts when it checks the accounts.
 
 ## Laptop agent notes (Nov 27)
+- Nov 30 reply round (3 replies, see TRACKER.md). New questions we don't answer yet: (1) a foreign caregiver's true monthly cost (salary + 就業安定費 + 健保 + food) vs NT$3,000/day hospital caregivers (@hedy0541); (2) who holds the 家用金 and receipts on the caregiver's day off (@age.wellcare); (3) siblings who say 「你們決定就好」 but don't pay or help (@h88795762000).
 **Done (tasks 1–3, Claude in Chrome):**
 - @carecash.me: name `CareCash 家用金` and profile photo set; switched to a **Business** account (category "Software": the web has no "App page"; hidden on profile; no contact info).
 - Threads scheduled (dates shifted because the plan's "Thu 27" is really a Friday, and Fri 12:30 had passed): Day 1 **Fri 27 21:30**, Day 2 **Sat 28 12:30**, Day 3 **Sun 29 21:00**.

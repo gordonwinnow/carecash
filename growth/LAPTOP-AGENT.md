@@ -75,6 +75,32 @@ Don't join or post without the founder's OK.
 - `growth/content/social/2027-02-remote-parents/`: IG Thu Feb 18; Threads Feb 16, 17, 20
 - Before scheduling each, check that its article URL opens.
 
+### 17. Threads reply round (standing, 2× a week: Tue and Fri evenings)
+The founder wants replies in other people's threads to keep going, not just the Nov 27 batch.
+Do the steps in this order:
+1. **Answer people first.** Open @carecash.me notifications. Reply to anyone who answered our posts or replies. Log each one in the tracker's "Back-and-forth" column.
+2. **Find new threads.** Search Threads (Recent tab) for:
+   - 看護 菜錢
+   - 外籍看護 餐費
+   - 幫傭 買菜
+   - 家用金 看護
+   - 請幫傭 小孩
+   - 外看 收據
+   - 看護 先墊
+   - 兄弟姊妹 看護費
+   - 印尼看護 吃
+
+   Pick 3–5 threads from the last 14 days where someone asks about or argues over money for a caregiver or helper (food money, receipts, paying first, siblings splitting costs). Skip threads that are only brokers advertising.
+3. **Draft each reply** in the personal founder voice from `growth/content/social/2026-11-threads-voice/PLAN.md`:
+   - answer their question first
+   - add one helpful method from the guide (fixed amount, both sides confirm, receipts, weekly 5-minute check, never deduct from salary)
+   - mention CareCash only when it directly solves what they asked, at most 1 reply in 3
+   - never invent personal details; use 【】 for anything only the founder knows, and ask him
+   - never paste the same reply twice
+4. **Show the founder** all drafts in one message, with the thread links. Post only the ones he OKs ("OK 1, 3").
+5. **Log every reply** in `growth/content/social/TRACKER.md` ("Replies in other people's threads") and in the live tracker artifact. Update the views and likes of earlier replies, then commit and push.
+6. **Note anything useful:** if a thread shows a new question we don't answer yet (a topic for an article or post set), add one line under "Laptop agent notes" in `growth/WEEKLY.md`. The cloud session turns those into articles and posts.
+
 ## When done
 - Tick the items in the plan doc (move them to its "Done" list), or tell the founder what was done so the cloud session can update the doc.
 - Write anything you couldn't do, and why, at the top of `growth/WEEKLY.md` under "Laptop agent notes", then commit and push.

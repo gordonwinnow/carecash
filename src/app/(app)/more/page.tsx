@@ -70,7 +70,7 @@ export default async function More() {
       {isAdmin && labsOn(me.family_id) && <LabsCard familyId={me.family_id} t={t} />}
 
       {isAdmin && (
-        <Link href="/more/new" className="btn-primary">
+        <Link href="/more/new" prefetch className="btn-primary">
           <Plus size={24} /> {t("addRecord")}
         </Link>
       )}

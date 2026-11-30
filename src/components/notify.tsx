@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bell, BellOff, BellRing } from "lucide-react";
 import { addDevice, removeDevice, saveNotify } from "@/app/actions";
 import { useT } from "./i18n";
@@ -190,5 +191,30 @@ export function PushOpen() {
     }) as never);
     return () => void sub.then((s) => s.remove());
   }, []);
+  return null;
+}
+
+/**
+ * Pages are prefetched and kept on the phone so taps are instant. This keeps them current: it fetches fresh data
+ * when the app comes back after a while in the background, and when a notification arrives (something changed in the household).
+ */
+export function StayFresh() {
+  const router = useRouter();
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 10_000) router.refresh();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    const onSw = (e: MessageEvent) => e.data?.type === "refresh" && router.refresh();
+    navigator.serviceWorker?.addEventListener("message", onSw);
+    const sub = nativePush()?.addListener("pushNotificationReceived", (() => router.refresh()) as never);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      navigator.serviceWorker?.removeEventListener("message", onSw);
+      void sub?.then((s) => s.remove());
+    };
+  }, [router]);
   return null;
 }

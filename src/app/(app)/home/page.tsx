@@ -136,11 +136,11 @@ function CaretakerHome({ me, t, lang, carrier }: { me: Member; t: T; lang: strin
       {/* One row: the main action wide, "got money" as a short side button */}
       {/* While money is waiting for her "I received it", the side button is hidden: two "received" buttons made double counting easy */}
       <div className={`grid gap-3 ${pending.length ? "grid-cols-1" : "grid-cols-[1fr_auto]"}`}>
-        <Link href="/expense/new" className="btn-primary min-h-20 px-4 text-xl leading-tight">
+        <Link href="/expense/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
           <Camera size={26} className="shrink-0" /> {t("addExpense")}
         </Link>
         {pending.length === 0 && (
-          <Link href="/cash/new" className="btn-tint min-h-20 w-auto flex-col !gap-1 px-4 text-[15px] leading-tight">
+          <Link href="/cash/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-4 text-[15px] leading-tight">
             <Banknote size={24} /> {t("gotMoneyShort")}
           </Link>
         )}
@@ -189,7 +189,7 @@ function FirstSteps({ t }: { t: T }) {
           </li>
         ))}
       </ol>
-      <Link href="/expense/new" className="btn-tint">
+      <Link href="/expense/new" prefetch className="btn-tint">
         <Camera size={22} /> {t("firstCta")}
       </Link>
       <Link href="/phrases" className="btn-tint">
@@ -288,14 +288,14 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
         ))}
         {/* One row: add household cash wide; expense (and, with a caretaker, other costs) as short side buttons */}
         <div className={`grid gap-2 ${people.length ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>
-          <Link href="/cash/new" className="btn-primary min-h-20 px-4 text-xl leading-tight">
+          <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
             <Plus size={26} className="shrink-0" /> {t("giveCash")}
           </Link>
-          <Link href="/expense/new" className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+          <Link href="/expense/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
             <Camera size={24} /> {t("expenseShort")}
           </Link>
           {people.length > 0 && (
-            <Link href="/more/new" className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+            <Link href="/more/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
               <Wallet size={24} /> {t("otherShort")}
             </Link>
           )}

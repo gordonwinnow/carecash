@@ -66,7 +66,7 @@ export function EntryRow({
   );
   const cls = "flex items-center gap-3 rounded-2xl px-3 py-2.5";
   return href ? (
-    <Link href={href} className={`${cls} transition active:bg-sunk`}>
+    <Link href={href} prefetch className={`${cls} transition active:bg-sunk`}>
       {body}
     </Link>
   ) : (

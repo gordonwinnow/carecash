@@ -179,6 +179,14 @@ function open() {
     updated_at integer not null,
     unique (member_id, month)
   );`);
+  // Tap and save timings from real phones (components/speed.tsx): no user or family, only the screen and milliseconds
+  d.exec(`create table if not exists rum (
+    at integer not null,
+    kind text not null,
+    route text not null,
+    ms integer not null
+  );
+  create index if not exists rum_at on rum(at);`);
   // Older demo data had sample notes on household cash that read like labels
   d.prepare("update cash set note = null where note in ('Next week', 'Groceries') and family_id in (select id from family where demo = 1)").run();
   return d;

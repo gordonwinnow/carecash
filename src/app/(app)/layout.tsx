@@ -3,6 +3,7 @@ import { requireCtx } from "@/lib/ctx";
 import { BottomNav, NumpadPrimer } from "@/components/ui";
 import { DemoBanner } from "@/components/settings";
 import { PushOpen, StayFresh } from "@/components/notify";
+import { SpeedTimer } from "@/components/speed";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { me } = await requireCtx();
@@ -17,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <BottomNav showMore={showMore} />
       <PushOpen />
       <StayFresh />
+      <SpeedTimer />
       <NumpadPrimer />
     </>
   );

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getT, requireCtx } from "@/lib/ctx";
 import { today } from "@/lib/format";
 import { giveCash } from "../../../actions";
+import { InstantForm } from "@/components/instant";
 import { AmountInput, BackHeader, ChipGroup, Submit } from "@/components/ui";
 
 /** Employers add money for a caretaker; a caretaker records money an employer handed her. */
@@ -19,7 +20,7 @@ export default async function NewCash({ searchParams }: { searchParams: Promise<
   const title = isAdmin ? t("giveCash") : t("iGotMoney");
   const PersonIcon = isAdmin ? UserRound : Crown;
   return (
-    <form action={giveCash} className="space-y-6">
+    <InstantForm action={giveCash} kind="cash" currency={me.currency} className="space-y-6">
       <BackHeader title={title} />
       <AmountInput autoFocus quick={[500, 1000, 2000, 3000, 5000, 10000]} />
       {others.length > 1 && (
@@ -45,6 +46,6 @@ export default async function NewCash({ searchParams }: { searchParams: Promise<
       <Submit className="btn-primary min-h-18 text-2xl" disabled={others.length === 0}>
         <Check size={26} strokeWidth={2.6} /> {title}
       </Submit>
-    </form>
+    </InstantForm>
   );
 }

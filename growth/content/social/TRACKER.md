@@ -2,19 +2,19 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Sat Nov 28, 11:40** (Taipei).
+Last checked: **Mon Nov 30** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
 |---|---|---|
 | Done Mon 30 Nov | Instagram | ~~Add the bio and link in the phone app~~ Done by the founder; link `carecash.me/guide/household-cash-for-caregivers?ref=ig-bio` is live |
-| Sat 28 Nov 12:30 | Threads | Day 2: 讓她按一下「已收到」 (scheduled) |
-| Sun 29 Nov 21:00 | Threads | Day 3: 兄弟姊妹一起分攤看護費 (scheduled). Wording kept as is (founder, Nov 28) |
 
 ## Our posts
 | When | Where | Post | Status | Views | Likes | Replies |
 |---|---|---|---|---:|---:|---:|
-| Fri 27 Nov 21:30 | Threads | [Day 1: 最容易傷感情的不是照顧，是菜錢](https://www.threads.com/@carecash.me/post/DgPynMOD11F) | live | 3 | 0 | 0 |
+| Sun 29 Nov 21:00 | Threads | [Day 3: 兄弟姊妹一起分攤看護費](https://www.threads.com/@carecash.me/post/DgU4wilkRWQ) | live | — | 0 | 0 |
+| Sat 28 Nov 12:30 | Threads | [Day 2: 讓她按一下「已收到」](https://www.threads.com/@carecash.me/post/DgRZqx_ksWC) | live | 23 | 0 | 0 |
+| Fri 27 Nov 21:30 | Threads | [Day 1: 最容易傷感情的不是照顧，是菜錢](https://www.threads.com/@carecash.me/post/DgPynMOD11F) | live | 4 | 0 | 0 |
 | Fri 27 Nov 21:20 | Instagram | [6-slide carousel: 第一次請外籍看護，最容易卡住的是家用金](https://www.instagram.com/carecash.me/p/DgPxXzEoEb4/) | live | — | 0 | 0 |
 | Fri 27 Nov 21:07 | Threads | [📌 CareCash 家用金是什麼？ (pinned explainer)](https://www.threads.com/@carecash.me/post/DgPwkcHIIi4) | pinned | — | 0 | 0 |
 | Fri 27 Nov 21:05 | Threads | [Personal intro: 我今年剛有小孩](https://www.threads.com/@carecash.me/post/DgPwfBIILx1) | live | 1 | 0 | 0 |

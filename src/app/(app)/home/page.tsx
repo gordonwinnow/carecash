@@ -243,7 +243,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
     </section>
   );
 
-  // Kept short on purpose: the summary, add household cash, recent spending, and the handover phrases
+  // Kept short on purpose: the summary, the add buttons, recent spending, and the handover phrases
   return (
     <>
       {/* A new family: inviting the caretaker is the first thing to do */}
@@ -256,9 +256,20 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
             <Hourglass size={16} /> {t("waitingFor", { name: w.name, amount: money(w.total, me.currency) })}
           </p>
         ))}
-        <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
-          <Plus size={26} className="shrink-0" /> {t("giveCash")}
-        </Link>
+        {/* One row: add household cash wide; expense (and, with a caretaker, other costs) as short side buttons */}
+        <div className={`grid gap-2 ${caretakers.length ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>
+          <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
+            <Plus size={26} className="shrink-0" /> {t("giveCash")}
+          </Link>
+          <Link href="/expense/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+            <Camera size={24} /> {t("expenseShort")}
+          </Link>
+          {caretakers.length > 0 && (
+            <Link href="/more/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+              <Wallet size={24} /> {t("otherShort")}
+            </Link>
+          )}
+        </div>
       </section>
       {toConfirm.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("selfAdded", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>

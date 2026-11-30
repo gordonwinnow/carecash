@@ -11,17 +11,17 @@ A very simple app for a Taiwanese family (雇主) and their household caretaker 
    - An employer (雇主) taps **Add money**. The caretaker sees a big card and taps **I received it**. Until then the employer sees "waiting".
    - A caretaker who was handed cash taps **I got money**. It counts at once, and the employer sees a card to tap **Yes, I gave it**.
 2. The caretaker taps **Add expense**, takes a photo of the receipt, enters the amount and picks a category.
-3. Both see **money left**, shown monthly: last month's leftover + received this month − spent this month. Money left itself is cumulative, because it is real cash in hand. The full history is grouped by month, with receipt photos.
+3. Everyone in the family sees one **money left** for the household: all household cash put in, minus everything spent, by anyone, whether or not a caretaker has joined. It is shown monthly (last month's leftover + received this month − spent this month) but is cumulative, because it is real cash. The full history is grouped by month, with receipt photos.
 
 **Edit and history:** tap any entry to change or delete it. Every add, edit, delete, receive and confirm is kept in a change history: shown on the entry itself, and for the whole family under History → the clock button. Caretakers see the history of their own cash and expenses; salary and health history is employers only. Changing an amount asks the other side to confirm again.
 
 **Notifications** (Settings, per person per family):
-- When money left drops below a number: on by default, $1,000.
+- When the household's money left drops below a number: on by default, $1,000.
 - Every expense, and every deposit: two separate switches, off by default.
 
 They go to every device the person turned them on for: browsers and the iPhone home-screen app use Web Push (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, set on Fly); the App Store app uses Apple Push and needs `APNS_KEY_P8` (the .p8 contents), `APNS_KEY_ID`, `APNS_TEAM_ID` as Fly secrets.
 
-**Family:** an employer creates a family and invites more employers or caretakers by a one-time link (sent by WhatsApp, LINE or copy). Each caretaker has their own balance.
+**Family:** an employer creates a family and invites more employers or caretakers by a one-time link (sent by WhatsApp, LINE or copy). The family shares one balance.
 
 **Phase 2: Pay & health tab** (🔒)
 Employers record salary, healthcare and other costs, with an optional photo. Each record is **employers only** by default; the **Caretaker can see this** switch shares it. Caretakers only get the tab once something is shared with them. This is checked on the server, including the photo URLs.

@@ -79,21 +79,14 @@ export async function getT(): Promise<T> {
 }
 
 /**
- * Money left is cumulative (it is real cash in the caretaker's pocket), shown as
- * last month's leftover + received this month − spent this month. Cash counts from the moment it is acknowledged.
+ * The household's one balance: all household cash put in (whoever holds it) minus everything spent, by anyone,
+ * before or after a caretaker joined. Members who left still count: their cash and spending happened.
  */
-export function balanceOf(caretakerId: string) {
-  return balanceFor("= @id", { id: caretakerId });
+export function householdBalance(familyId: string) {
+  return balanceFor("in (select id from member where family_id = @fid)", { fid: familyId });
 }
 
-/**
- * The family's own cash pot: household cash any employer put in for themselves, minus what any employer paid.
- * Shared by all employers of the family, so one employer can add cash and another spend it.
- */
-export function familyPotBalance(familyId: string) {
-  return balanceFor("in (select id from member where family_id = @fid and role = 'admin')", { fid: familyId });
-}
-
+/** Money left is cumulative (real cash): last month's leftover + received this month − spent this month. Cash counts once acknowledged. */
 function balanceFor(who: string, params: Record<string, string>) {
   const r = db
     .prepare(

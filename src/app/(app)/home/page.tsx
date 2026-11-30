@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Banknote, Barcode as BarcodeIcon, Camera, Check, HandCoins, Hourglass, MessageCircle, Users, Wallet, HeartHandshake, Plus } from "lucide-react";
 import { db } from "@/lib/db";
-import { balanceOf, familyPotBalance, getLang, getT, requireCtx, type Member } from "@/lib/ctx";
+import { getLang, getT, householdBalance, requireCtx, type Member } from "@/lib/ctx";
 import { day, money, monthLabel, monthStart, TZ } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import type { T } from "@/lib/i18n";
@@ -80,12 +80,15 @@ function CaretakerHome({ me, t, lang, carrier }: { me: Member; t: T; lang: strin
        where r.caretaker_id = ? and r.kind = 'salary' and r.ack_at is null order by r.date`,
     )
     .all(me.id) as { id: string; amount: number; date: string; payer: string | null }[];
-  const b = balanceOf(me.id);
+  const b = householdBalance(me.family_id);
   // Her own low-balance line (default NT$1,000): the moment she may not dare to ask for more
   const low = (db.prepare("select low_threshold from member where id = ?").get(me.id) as { low_threshold: number }).low_threshold;
   const recent = db
-    .prepare("select e.*, '' as who, (select em.name from audit a join member em on em.id = a.member_id where a.entity_id = e.id and a.action = 'update' order by a.at desc limit 1) as edited_by from expense e where member_id = ? order by spent_at desc limit 5")
-    .all(me.id) as Expense[];
+    .prepare(
+      `select e.*, case when e.member_id = @me then '' else m.name end as who, (select em.name from audit a join member em on em.id = a.member_id where a.entity_id = e.id and a.action = 'update' order by a.at desc limit 1) as edited_by
+       from expense e join member m on m.id = e.member_id where e.family_id = @fid order by spent_at desc limit 5`,
+    )
+    .all({ me: me.id, fid: me.family_id }) as Expense[];
 
   return (
     <>
@@ -161,7 +164,7 @@ function CaretakerHome({ me, t, lang, carrier }: { me: Member; t: T; lang: strin
               <span className="min-w-0 flex-1">{t("lowShowEmployer")}</span>
             </Link>
           )}
-          <ExpenseList title={t("recent")} rows={recent} t={t} lang={lang} currency={me.currency} />
+          <ExpenseList title={t("recent")} rows={recent} t={t} lang={lang} currency={me.currency} showWho />
           {/* Sentences she may not dare to say (money running low, paid first), shown big in Chinese */}
           <Link href="/phrases" className="flex items-center justify-center gap-2 py-1 text-base font-semibold text-accent">
             <MessageCircle size={18} /> {t("showEmployer")}
@@ -215,24 +218,23 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
     )
     .all(me.family_id) as Cash[];
 
-  // An employer can hold household cash too (the family's own cash pot), shared by all employers.
-  // With a caretaker the money is with her, so the pot only shows while it still holds money (or owes some);
-  // otherwise home would show two balances for one household
-  const pot = familyPotBalance(me.family_id);
-  const showPot = caretakers.length === 0 || pot.left !== 0 || pot.pending !== 0;
-  const holders = [
-    ...caretakers.map((c) => ({
-      id: c.id,
-      title: c.name,
-      caretaker: true,
-      b: balanceOf(c.id),
-      // Spending in the last 7 days, for the Sunday "look at the week together" card
-      week: db.prepare("select count(*) as n, coalesce(sum(amount),0) as total from expense where member_id = ? and spent_at >= ?").get(c.id, Date.now() - 7 * 86400e3) as { n: number; total: number },
-      // Fewer than two handovers so far: the first-handover phrases card is shown
-      newbie: (db.prepare("select count(*) as n from cash where caretaker_id = ? and given_by != caretaker_id").get(c.id) as { n: number }).n < 2,
-    })),
-    ...(showPot ? [{ id: me.id, title: t("myCash"), caretaker: false, b: pot, newbie: false, week: { n: 0, total: 0 } }] : []),
-  ];
+  // One balance for the household, whoever holds the cash, before or after a caretaker joined
+  const b = householdBalance(me.family_id);
+  // Cash handed to a caretaker that she hasn't confirmed yet, per caretaker
+  const waiting = db
+    .prepare(
+      `select m.name, sum(c.amount) as total from cash c join member m on m.id = c.caretaker_id
+       where c.family_id = ? and c.ack_at is null and m.role = 'caretaker' group by c.caretaker_id order by m.created_at`,
+    )
+    .all(me.family_id) as { name: string; total: number }[];
+  const people = caretakers.map((c) => ({
+    id: c.id,
+    name: c.name,
+    // Spending in the last 7 days, for the Sunday "look at the week together" card
+    week: db.prepare("select count(*) as n, coalesce(sum(amount),0) as total from expense where member_id = ? and spent_at >= ?").get(c.id, Date.now() - 7 * 86400e3) as { n: number; total: number },
+    // Fewer than two handovers so far: the first-handover phrases card is shown
+    newbie: (db.prepare("select count(*) as n from cash where caretaker_id = ? and given_by != caretaker_id").get(c.id) as { n: number }).n < 2,
+  }));
 
   // Sunday in Taiwan: the weekly five minutes together
   const sunday = new Date().toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }) === "Sun";
@@ -253,8 +255,8 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
     </section>
   );
 
-  // This month across everyone holding cash, for the family summary and the share button
-  const month = holders.reduce((m, h) => ({ given: m.given + h.b.received, spent: m.spent + h.b.spent, left: m.left + h.b.left }), { given: 0, spent: 0, left: 0 });
+  // This month for the household, for the family summary and the share button
+  const month = { given: b.received, spent: b.spent, left: b.left };
   // Who put in how much this month: what siblings who share the cost argue about
   const givers = db
     .prepare(
@@ -276,28 +278,44 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
     <>
       {/* A new family: inviting the caretaker is the first thing to do */}
       {inviteCard}
-      {holders.map((h) => (
-        <section key={h.id} className="space-y-3">
-          <BalanceCard title={h.title} b={h.b} t={t} />
-          {/* Cash given but not yet confirmed by the caretaker: without this the home screen looks like nothing happened */}
-          {h.caretaker && h.b.pending > 0 && (
-            <p className="flex items-center justify-end gap-1.5 pr-[18px] text-base font-semibold text-warn">
-              <Hourglass size={16} /> {t("waitingFor", { name: h.title, amount: money(h.b.pending, me.currency) })}
-            </p>
+      <section className="space-y-3">
+        <BalanceCard b={b} t={t} />
+        {/* Cash given but not yet confirmed by the caretaker: without this the home screen looks like nothing happened */}
+        {waiting.map((w) => (
+          <p key={w.name} className="flex items-center justify-end gap-1.5 pr-[18px] text-base font-semibold text-warn">
+            <Hourglass size={16} /> {t("waitingFor", { name: w.name, amount: money(w.total, me.currency) })}
+          </p>
+        ))}
+        {/* One row: add household cash wide; expense (and, with a caretaker, other costs) as short side buttons */}
+        <div className={`grid gap-2 ${people.length ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>
+          <Link href="/cash/new" className="btn-primary min-h-20 px-4 text-xl leading-tight">
+            <Plus size={26} className="shrink-0" /> {t("giveCash")}
+          </Link>
+          <Link href="/expense/new" className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+            <Camera size={24} /> {t("expenseShort")}
+          </Link>
+          {people.length > 0 && (
+            <Link href="/more/new" className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+              <Wallet size={24} /> {t("otherShort")}
+            </Link>
           )}
+        </div>
+      </section>
+      {people.map((h) => (
+        <div key={h.id} className="space-y-3 empty:hidden">
           {/* The first handovers: say the rules in her language, by turning the phone around */}
           {h.newbie && (
             <Link href={`/phrases?for=${h.id}&first=1`} className="card flex items-center gap-3 hover:[box-shadow:var(--shadow)]">
               <span className="badge h-11 w-11 shrink-0 rounded-2xl"><MessageCircle size={22} /></span>
-              <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("firstHandover", { name: h.title })}</span>
+              <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{t("firstHandover", { name: h.name })}</span>
               <span className="shrink-0 rounded-full bg-accent px-3.5 py-2 text-sm font-bold text-on-accent">{t("showHer")}</span>
             </Link>
           )}
           {/* Sunday: look at the week together, five minutes, with the sentence to show her */}
-          {sunday && h.caretaker && !h.newbie && h.week.n > 0 && (
+          {sunday && !h.newbie && h.week.n > 0 && (
             <section className="card space-y-3">
               <p className="text-base font-bold">{t("weeklyTitle")}</p>
-              <p className="text-base text-muted">{t("weeklyLine", { name: h.title, n: h.week.n, amount: money(h.week.total, me.currency) })}</p>
+              <p className="text-base text-muted">{t("weeklyLine", { name: h.name, n: h.week.n, amount: money(h.week.total, me.currency) })}</p>
               <div className="grid grid-cols-2 gap-2">
                 <Link href={`/phrases?for=${h.id}&p=weekly-check`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-4 text-base font-bold text-on-accent">
                   <MessageCircle size={18} /> {t("showHer")}
@@ -308,21 +326,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
               </div>
             </section>
           )}
-          {/* One row: add household cash wide; expense (and, for a caretaker, other costs) as short side buttons */}
-          <div className={`grid gap-2 ${h.caretaker ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>
-            <Link href={`/cash/new?to=${h.id}`} className="btn-primary min-h-20 px-4 text-xl leading-tight">
-              <Plus size={26} className="shrink-0" /> {t("giveCash")}
-            </Link>
-            <Link href={`/expense/new?for=${h.id}`} className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
-              <Camera size={24} /> {t("expenseShort")}
-            </Link>
-            {h.caretaker && (
-              <Link href={`/more/new?for=${h.id}`} className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
-                <Wallet size={24} /> {t("otherShort")}
-              </Link>
-            )}
-          </div>
-        </section>
+        </div>
       ))}
       {toConfirm.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("selfAdded", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>
@@ -368,7 +372,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
 }
 
 /** The hero number: money left now, and what was spent this month. */
-function BalanceCard({ title, b, t }: { title?: string; b: ReturnType<typeof balanceOf>; t: T }) {
+function BalanceCard({ title, b, t }: { title?: string; b: ReturnType<typeof householdBalance>; t: T }) {
   const n = (v: number) => `$${v.toLocaleString("en-US")}`;
   return (
     // No tile at all: the summary sits right on the page, so it can't be mistaken for the cards and buttons below.

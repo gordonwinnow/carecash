@@ -90,6 +90,7 @@ Do the steps in this order:
    - 兄弟姊妹 看護費
    - 印尼看護 吃
 
+   Also search 幫傭 菜錢, 菲傭 買菜, 幫傭 帶小孩 錢, 家庭移工 家用 (founder, Dec 2: helper and maid families count as much as elder care).
    Pick 3–5 threads from the last 14 days where someone asks about or argues over money for a caregiver or helper (food money, receipts, paying first, siblings splitting costs). Skip threads that are only brokers advertising.
 3. **Draft each reply** in the personal founder voice from `growth/content/social/2026-11-threads-voice/PLAN.md`:
    - answer their question first

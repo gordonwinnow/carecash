@@ -8,7 +8,10 @@
 | A. Looking (想請) | Adult children deciding to hire, often first-time under the 80+ no-巴氏量表 rule | Costs, process, what to prepare, how to set house rules and money from day one |
 | B. First 3 months (剛請) | New employers | Routines: household cash, food, communication, language, siblings' roles |
 | C. Long-term (已請多年) | Experienced employers | Fixing friction: disputes, trust, holidays, replacement caregivers |
+| E. Helper families (請家庭幫傭) | Families, often with young children, whose live-in helper or maid (家庭移工 / 幫傭) does the groceries and household shopping | Same money questions with a different basket: groceries plus diapers, formula, kids' supplies; two busy parents giving cash; receipts; the helper paying first |
 | D. The worker (移工) | Indonesian/Vietnamese/Filipino/Thai caregivers | Her rights around money, how records protect her (Indonesian content on /id) |
+
+**Founder direction (Dec 2):** CareCash is (primarily) for any 家庭移工 who handles household money, including the home helper or maid who does the groceries, not only elder-care 看護. Every post set, article and reply round should reach helper families too: use 「看護、幫傭」 or 「家庭移工」 rather than 看護 alone, add helper examples (kids, diapers, formula), and include 幫傭 search terms.
 
 ## Pillars (rotate weekly)
 1. **Money methods.** How families give grocery and household money, as a series built on the taxonomy below. The core theme.

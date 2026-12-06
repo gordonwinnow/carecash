@@ -11,6 +11,8 @@
 | E. Helper families (請家庭幫傭) | Families, often with young children, whose live-in helper or maid (家庭移工 / 幫傭) does the groceries and household shopping | Same money questions with a different basket: groceries plus diapers, formula, kids' supplies; two busy parents giving cash; receipts; the helper paying first |
 | D. The worker (移工) | Indonesian/Vietnamese/Filipino/Thai caregivers | Her rights around money, how records protect her (Indonesian content on /id) |
 
+**Founder direction (Dec 6): lead with helper families, less 長照.** New content goes about 70% to families with young kids who hired a home helper (foreign 家庭幫傭, or any 阿姨, nanny or helper who buys groceries with the family's money) and about 30% to elder care. Elder-care post sets already scheduled through February stay. Note: legal foreign 家庭幫傭 are few, so the reach comes from the wider "anyone who shops with our money" framing and from parenting communities (Threads parents, FB 親子 groups, Dcard 親子板), not from brokers.
+
 **Founder direction (Dec 2):** CareCash is (primarily) for any 家庭移工 who handles household money, including the home helper or maid who does the groceries, not only elder-care 看護. Every post set, article and reply round should reach helper families too: use 「看護、幫傭」 or 「家庭移工」 rather than 看護 alone, add helper examples (kids, diapers, formula), and include 幫傭 search terms.
 
 ## Pillars (rotate weekly)

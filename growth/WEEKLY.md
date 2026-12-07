@@ -15,6 +15,7 @@ Every @carecash.me post, reply, scheduled post, draft and to-do, with links and 
 Rows live in the artifact's store (`data/social/items`, account totals in `data/social/snapshots`). Any session that posts, schedules or replies adds or updates a row there with ArtifactData, and refreshes view counts when it checks the accounts.
 
 ## Laptop agent notes (Nov 27)
+- Dec 7 reply round (drafts only, awaiting founder OK). New question we don't answer yet: paying a Taiwanese **hospital** caregiver by the day: contract or not, extra 餐費 (~250/day mentioned), settling every 3 days in cash, and who fronts diapers and wipes (@imhsuice, 1.7K views in 4h).
 - Nov 30 reply round (3 replies, see TRACKER.md). New questions we don't answer yet: (1) a foreign caregiver's true monthly cost (salary + 就業安定費 + 健保 + food) vs NT$3,000/day hospital caregivers (@hedy0541); (2) who holds the 家用金 and receipts on the caregiver's day off (@age.wellcare); (3) siblings who say 「你們決定就好」 but don't pay or help (@h88795762000).
 **Done (tasks 1–3, Claude in Chrome):**
 - @carecash.me: name `CareCash 家用金` and profile photo set; switched to a **Business** account (category "Software": the web has no "App page"; hidden on profile; no contact info).

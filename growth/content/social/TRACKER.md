@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Wed Dec 9, 02:15** (Taipei).
+Last checked: **Thu Dec 10, 20:45** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -25,10 +25,10 @@ Last checked: **Wed Dec 9, 02:15** (Taipei).
 | Wed 9 Dec 02:10 | [@sheepx8860 · 請看護一個月可能破 10 萬](https://www.threads.com/@sheepx8860/post/Dgm6zqPox5a) | [Small daily costs add up; siblings: one weekly pot, receipts, 5-minute check](https://www.threads.com/@carecash.me/post/DgtfVU9oP8G) | 0 | 0 | |
 | Mon 30 Nov 11:25 | [@age.wellcare · 看護休假那天，最想先交代哪件小事？](https://www.threads.com/@age.wellcare/post/DgUyffvgf8H) | [Hand over the money first on her day off](https://www.threads.com/@carecash.me/post/DgWb-RroAC_) | 15 | 1 | They answered 「感謝您的建議🥺」 and followed us |
 | Mon 30 Nov 11:22 | [@h88795762000 · 姐姐們都說「你們決定就好」](https://www.threads.com/@h88795762000/post/Df9cnhjAcf2) | [Put the monthly total in front of everyone (mentions CareCash)](https://www.threads.com/@carecash.me/post/DgWb6TPoNqq) | 4 | 1 | |
-| Mon 30 Nov 11:20 | [@hedy0541 · 高雄看護一天 3000，請外籍看護難嗎？](https://www.threads.com/@hedy0541/post/DgPgzI9FINK) | [Day rate vs a foreign caregiver's full monthly cost](https://www.threads.com/@carecash.me/post/DgWb2YDIE4B) | 9 | 0 | |
+| Mon 30 Nov 11:20 | [@hedy0541 · 高雄看護一天 3000，請外籍看護難嗎？](https://www.threads.com/@hedy0541/post/DgPgzI9FINK) | [Day rate vs a foreign caregiver's full monthly cost](https://www.threads.com/@carecash.me/post/DgWb2YDIE4B) | 11 | 0 | |
 | Fri 27 Nov 21:40 | [@withclairelin's answer to us](https://www.threads.com/@carecash.me/post/DgPybbPoJba) | [Follow-up: 可惜我們家時間上湊不了](https://www.threads.com/@carecash.me/post/DgPznJ5IKZe) | 6 | 0 | |
 | Fri 27 Nov 21:36 | [@paopaocherry · 中印雙語工作表](https://www.threads.com/@paopaocherry/post/DegSssjEQ4q) | [Is 家用金 in your house rules too?](https://www.threads.com/@carecash.me/post/DgPyf4OoADi) | 10 | 0 | |
-| Fri 27 Nov 21:34 | [@withclairelin · 家庭幫傭來了一個多禮拜](https://www.threads.com/@withclairelin/post/DeZSrduE40c) | [Asked how they handle grocery money](https://www.threads.com/@carecash.me/post/DgPybbPoJba) | 24 | 1 | She answered: takes her helper shopping and pays herself |
+| Fri 27 Nov 21:34 | [@withclairelin · 家庭幫傭來了一個多禮拜](https://www.threads.com/@withclairelin/post/DeZSrduE40c) | [Asked how they handle grocery money](https://www.threads.com/@carecash.me/post/DgPybbPoJba) | 24 | 0 | She answered: takes her helper shopping and pays herself |
 | Fri 27 Nov 21:32 | [@deer_545858 · 看護買印尼食物算不算菜錢](https://www.threads.com/@deer_545858/post/De524TCAegr) | [Agree first what the money covers](https://www.threads.com/@carecash.me/post/DgPyVsaoDOM) | 10 | 0 | |
 | Fri 27 Nov 21:30 | [@clairechou0708 · 外籍看護的餐費一天平均多少](https://www.threads.com/@clairechou0708/post/DfzRN18kpdQ) | [Meal budget: 200–300 at home, 300–400 in hospital](https://www.threads.com/@carecash.me/post/DgPyI19oLvo) | 5 | 1 | |
 
@@ -38,5 +38,6 @@ Q1 一週給多少家用金？ · Q2 家鄉菜算家用金嗎？ · Q3 給錢要
 ## Account totals
 | Checked | Threads views (30 d) | Viewers | Interactions | Threads followers | IG followers | IG posts |
 |---|---:|---:|---:|---:|---:|---:|
+| Thu 10 Dec 20:45 | 124 | 63 | 6 | 1 | — | — |
 | Wed 9 Dec 02:15 | 122 | 61 | 6 | 1 | — | — |
 | Sat 28 Nov 11:40 | 15 | 6 | 3 | 0 | 0 | 1 |

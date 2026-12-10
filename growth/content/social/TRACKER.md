@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Thu Dec 10, 20:45** (Taipei).
+Last checked: **Thu Dec 10, 22:05** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -22,6 +22,8 @@ Last checked: **Thu Dec 10, 20:45** (Taipei).
 ## Replies in other people's threads
 | When | Thread | Our reply | Views | Likes | Back-and-forth |
 |---|---|---|---:|---:|---|
+| Thu 10 Dec 22:05 | [@imhsuice · 醫院看護要寫契約嗎？餐費另外付嗎？](https://www.threads.com/@imhsuice/post/DgpOzLTEz8W) | [Hospital caregiver: agree on LINE what's included, confirm each cash payment](https://www.threads.com/@carecash.me/post/DgxVAMbk16_) | 0 | 0 | |
+| Thu 10 Dec 22:04 | [@ppee__ii · 請外籍幫傭，申請時間和每月支出？](https://www.threads.com/@ppee__ii/post/DgcgDr7INhb) | [A helper's monthly cost: four parts, test the daily money for three weeks](https://www.threads.com/@carecash.me/post/DgxU7jjE2DS) | 0 | 0 | |
 | Wed 9 Dec 02:10 | [@sheepx8860 · 請看護一個月可能破 10 萬](https://www.threads.com/@sheepx8860/post/Dgm6zqPox5a) | [Small daily costs add up; siblings: one weekly pot, receipts, 5-minute check](https://www.threads.com/@carecash.me/post/DgtfVU9oP8G) | 0 | 0 | |
 | Mon 30 Nov 11:25 | [@age.wellcare · 看護休假那天，最想先交代哪件小事？](https://www.threads.com/@age.wellcare/post/DgUyffvgf8H) | [Hand over the money first on her day off](https://www.threads.com/@carecash.me/post/DgWb-RroAC_) | 15 | 1 | They answered 「感謝您的建議🥺」 and followed us |
 | Mon 30 Nov 11:22 | [@h88795762000 · 姐姐們都說「你們決定就好」](https://www.threads.com/@h88795762000/post/Df9cnhjAcf2) | [Put the monthly total in front of everyone (mentions CareCash)](https://www.threads.com/@carecash.me/post/DgWb6TPoNqq) | 4 | 1 | |

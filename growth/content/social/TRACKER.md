@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Fri Dec 11, 22:12** (Taipei).
+Last checked: **Sat Dec 12, 20:50** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -12,21 +12,21 @@ Last checked: **Fri Dec 11, 22:12** (Taipei).
 ## Our posts
 | When | Where | Post | Status | Views | Likes | Replies |
 |---|---|---|---|---:|---:|---:|
-| Sun 29 Nov 21:00 | Threads | [Day 3: 兄弟姊妹一起分攤看護費](https://www.threads.com/@carecash.me/post/DgU4wilkRWQ) | live | 3 | 0 | 0 |
-| Sat 28 Nov 12:30 | Threads | [Day 2: 讓她按一下「已收到」](https://www.threads.com/@carecash.me/post/DgRZqx_ksWC) | live | 25 | 0 | 0 |
+| Sun 29 Nov 21:00 | Threads | [Day 3: 兄弟姊妹一起分攤看護費](https://www.threads.com/@carecash.me/post/DgU4wilkRWQ) | live | 4 | 0 | 0 |
+| Sat 28 Nov 12:30 | Threads | [Day 2: 讓她按一下「已收到」](https://www.threads.com/@carecash.me/post/DgRZqx_ksWC) | live | 26 | 0 | 0 |
 | Fri 27 Nov 21:30 | Threads | [Day 1: 最容易傷感情的不是照顧，是菜錢](https://www.threads.com/@carecash.me/post/DgPynMOD11F) | live | 6 | 0 | 0 |
 | Fri 27 Nov 21:20 | Instagram | [6-slide carousel: 第一次請外籍看護，最容易卡住的是家用金](https://www.instagram.com/carecash.me/p/DgPxXzEoEb4/) | live | — | 0 | 0 |
-| Fri 27 Nov 21:07 | Threads | [📌 CareCash 家用金是什麼？ (pinned explainer)](https://www.threads.com/@carecash.me/post/DgPwkcHIIi4) | pinned | 3 | 0 | 0 |
+| Fri 27 Nov 21:07 | Threads | [📌 CareCash 家用金是什麼？ (pinned explainer)](https://www.threads.com/@carecash.me/post/DgPwkcHIIi4) | pinned | 4 | 0 | 0 |
 | Fri 27 Nov 21:05 | Threads | [Personal intro: 我今年剛有小孩](https://www.threads.com/@carecash.me/post/DgPwfBIILx1) | live | 2 | 0 | 0 |
 
 ## Replies in other people's threads
 | When | Thread | Our reply | Views | Likes | Back-and-forth |
 |---|---|---|---:|---:|---|
-| Fri 11 Dec 22:11 | [@halftime.journey2026 · 寶寶去公托一直感冒，外籍幫傭申請中](https://www.threads.com/@halftime.journey2026/post/DgtzZfTGtLQ) | [Waiting for a helper: nanny two or three days, settle the money rules meanwhile](https://www.threads.com/@carecash.me/post/Dgz6afkoHfe) | 0 | 0 | |
-| Fri 11 Dec 22:09 | [@last_singingbowl · 24小時看護一天 3000，怎麼辦？](https://www.threads.com/@last_singingbowl/post/Dgq6yKnkrgk) | [Hospital caregiver: ask about shared ward care, agree on three numbers first](https://www.threads.com/@carecash.me/post/Dgz6SBJIFvl) | 0 | 0 | |
+| Fri 11 Dec 22:11 | [@halftime.journey2026 · 寶寶去公托一直感冒，外籍幫傭申請中](https://www.threads.com/@halftime.journey2026/post/DgtzZfTGtLQ) | [Waiting for a helper: nanny two or three days, settle the money rules meanwhile](https://www.threads.com/@carecash.me/post/Dgz6afkoHfe) | 4 | 0 | |
+| Fri 11 Dec 22:09 | [@last_singingbowl · 24小時看護一天 3000，怎麼辦？](https://www.threads.com/@last_singingbowl/post/Dgq6yKnkrgk) | [Hospital caregiver: ask about shared ward care, agree on three numbers first](https://www.threads.com/@carecash.me/post/Dgz6SBJIFvl) | 3 | 0 | |
 | Thu 10 Dec 22:05 | [@imhsuice · 醫院看護要寫契約嗎？餐費另外付嗎？](https://www.threads.com/@imhsuice/post/DgpOzLTEz8W) | [Hospital caregiver: agree on LINE what's included, confirm each cash payment](https://www.threads.com/@carecash.me/post/DgxVAMbk16_) | 0 | 0 | |
-| Thu 10 Dec 22:04 | [@ppee__ii · 請外籍幫傭，申請時間和每月支出？](https://www.threads.com/@ppee__ii/post/DgcgDr7INhb) | [A helper's monthly cost: four parts, test the daily money for three weeks](https://www.threads.com/@carecash.me/post/DgxU7jjE2DS) | 10 | 0 | |
-| Wed 9 Dec 02:10 | [@sheepx8860 · 請看護一個月可能破 10 萬](https://www.threads.com/@sheepx8860/post/Dgm6zqPox5a) | [Small daily costs add up; siblings: one weekly pot, receipts, 5-minute check](https://www.threads.com/@carecash.me/post/DgtfVU9oP8G) | 0 | 0 | |
+| Thu 10 Dec 22:04 | [@ppee__ii · 請外籍幫傭，申請時間和每月支出？](https://www.threads.com/@ppee__ii/post/DgcgDr7INhb) | [A helper's monthly cost: four parts, test the daily money for three weeks](https://www.threads.com/@carecash.me/post/DgxU7jjE2DS) | 14 | 0 | |
+| Wed 9 Dec 02:10 | [@sheepx8860 · 請看護一個月可能破 10 萬](https://www.threads.com/@sheepx8860/post/Dgm6zqPox5a) | [Small daily costs add up; siblings: one weekly pot, receipts, 5-minute check](https://www.threads.com/@carecash.me/post/DgtfVU9oP8G) | 1 | 1 | They liked our reply (Dec 12) |
 | Mon 30 Nov 11:25 | [@age.wellcare · 看護休假那天，最想先交代哪件小事？](https://www.threads.com/@age.wellcare/post/DgUyffvgf8H) | [Hand over the money first on her day off](https://www.threads.com/@carecash.me/post/DgWb-RroAC_) | 15 | 1 | They answered 「感謝您的建議🥺」 and followed us |
 | Mon 30 Nov 11:22 | [@h88795762000 · 姐姐們都說「你們決定就好」](https://www.threads.com/@h88795762000/post/Df9cnhjAcf2) | [Put the monthly total in front of everyone (mentions CareCash)](https://www.threads.com/@carecash.me/post/DgWb6TPoNqq) | 4 | 1 | |
 | Mon 30 Nov 11:20 | [@hedy0541 · 高雄看護一天 3000，請外籍看護難嗎？](https://www.threads.com/@hedy0541/post/DgPgzI9FINK) | [Day rate vs a foreign caregiver's full monthly cost](https://www.threads.com/@carecash.me/post/DgWb2YDIE4B) | 12 | 0 | |
@@ -42,6 +42,7 @@ Q1 一週給多少家用金？ · Q2 家鄉菜算家用金嗎？ · Q3 給錢要
 ## Account totals
 | Checked | Threads views (30 d) | Viewers | Interactions | Threads followers | IG followers | IG posts |
 |---|---:|---:|---:|---:|---:|---:|
+| Sat 12 Dec 20:50 | 150 | 85 | 6 | 1 | — | — |
 | Fri 11 Dec 22:08 | 135 | 73 | 6 | 1 | — | — |
 | Thu 10 Dec 20:45 | 124 | 63 | 6 | 1 | — | — |
 | Wed 9 Dec 02:15 | 122 | 61 | 6 | 1 | — | — |

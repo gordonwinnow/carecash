@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Tue Dec 15, 16:16** (Taipei).
+Last checked: **Tue Dec 15, 20:40** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -22,8 +22,9 @@ Last checked: **Tue Dec 15, 16:16** (Taipei).
 ## Replies in other people's threads
 | When | Thread | Our reply | Views | Likes | Back-and-forth |
 |---|---|---|---:|---:|---|
-| Tue 15 Dec 16:16 | [@xuanie.1001 · 請印尼幫傭帶小孩適合嗎？](https://www.threads.com/@xuanie.1001/post/DgprWuik4e3) | [Toddler and newborn: a quiet zone, fixed grocery money from day one](https://www.threads.com/@carecash.me/post/Dg9k-VGIHyT) | 0 | 0 | |
-| Tue 15 Dec 16:15 | [@lucky.cat.ct · 請了外勞，吃飯費怎麼付？](https://www.threads.com/@lucky.cat.ct/post/Dg4tKTrI1rN) | [Food money: eat together or a fixed weekly amount; confirm, keep receipts (mentions CareCash)](https://www.threads.com/@carecash.me/post/Dg9k6aaIIwr) | 0 | 0 | |
+| Tue 15 Dec 20:39 | [@ysl630611 · 姊妹說沒錢請看護，醫藥費都我付](https://www.threads.com/@ysl630611/post/Dg9FWJrE74y) | [Use mother's own money first; log every advance, share it monthly](https://www.threads.com/@carecash.me/post/Dg-DFd-oFt0) | 0 | 0 | |
+| Tue 15 Dec 16:16 | [@xuanie.1001 · 請印尼幫傭帶小孩適合嗎？](https://www.threads.com/@xuanie.1001/post/DgprWuik4e3) | [Toddler and newborn: a quiet zone, fixed grocery money from day one](https://www.threads.com/@carecash.me/post/Dg9k-VGIHyT) | 4 | 0 | |
+| Tue 15 Dec 16:15 | [@lucky.cat.ct · 請了外勞，吃飯費怎麼付？](https://www.threads.com/@lucky.cat.ct/post/Dg4tKTrI1rN) | [Food money: eat together or a fixed weekly amount; confirm, keep receipts (mentions CareCash)](https://www.threads.com/@carecash.me/post/Dg9k6aaIIwr) | 6 | 1 | The author liked it |
 | Fri 11 Dec 22:11 | [@halftime.journey2026 · 寶寶去公托一直感冒，外籍幫傭申請中](https://www.threads.com/@halftime.journey2026/post/DgtzZfTGtLQ) | [Waiting for a helper: nanny two or three days, settle the money rules meanwhile](https://www.threads.com/@carecash.me/post/Dgz6afkoHfe) | 14 | 0 | |
 | Fri 11 Dec 22:09 | [@last_singingbowl · 24小時看護一天 3000，怎麼辦？](https://www.threads.com/@last_singingbowl/post/Dgq6yKnkrgk) | [Hospital caregiver: ask about shared ward care, agree on three numbers first](https://www.threads.com/@carecash.me/post/Dgz6SBJIFvl) | 6 | 0 | |
 | Thu 10 Dec 22:05 | [@imhsuice · 醫院看護要寫契約嗎？餐費另外付嗎？](https://www.threads.com/@imhsuice/post/DgpOzLTEz8W) | [Hospital caregiver: agree on LINE what's included, confirm each cash payment](https://www.threads.com/@carecash.me/post/DgxVAMbk16_) | 0 | 0 | |
@@ -44,6 +45,7 @@ Q1 一週給多少家用金？ · Q2 家鄉菜算家用金嗎？ · Q3 給錢要
 ## Account totals
 | Checked | Threads views (30 d) | Viewers | Interactions | Threads followers | IG followers | IG posts |
 |---|---:|---:|---:|---:|---:|---:|
+| Tue 15 Dec 20:40 | 190 | 114 | 9 | 1 | — | — |
 | Mon 14 Dec 20:50 | 172 | 99 | 9 | 1 | — | — |
 | Sun 13 Dec 20:50 | 162 | 93 | 9 | 1 | — | — |
 | Sat 12 Dec 20:50 | 150 | 85 | 6 | 1 | — | — |

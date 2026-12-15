@@ -98,7 +98,7 @@ Do the steps in this order:
    - mention CareCash only when it directly solves what they asked, at most 1 reply in 3
    - never invent personal details; use 【】 for anything only the founder knows, and ask him
    - never paste the same reply twice
-4. **Show the founder** all drafts in one message, with the thread links. Post only the ones he OKs ("OK 1, 3").
+4. **Post directly** (founder, Dec 15: "default to you running and posting it directly"). No need to wait for an OK; afterwards, show the founder what was posted, with links. If a reply would need a personal detail only he knows, leave it out or skip that thread.
 5. **Log every reply** in `growth/content/social/TRACKER.md` ("Replies in other people's threads") and in the live tracker artifact. Update the views and likes of earlier replies, then commit and push.
 6. **Note anything useful:** if a thread shows a new question we don't answer yet (a topic for an article or post set), add one line under "Laptop agent notes" in `growth/WEEKLY.md`. The cloud session turns those into articles and posts.
 

@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Mon Dec 14, 20:50** (Taipei).
+Last checked: **Tue Dec 15, 16:16** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -22,6 +22,8 @@ Last checked: **Mon Dec 14, 20:50** (Taipei).
 ## Replies in other people's threads
 | When | Thread | Our reply | Views | Likes | Back-and-forth |
 |---|---|---|---:|---:|---|
+| Tue 15 Dec 16:16 | [@xuanie.1001 · 請印尼幫傭帶小孩適合嗎？](https://www.threads.com/@xuanie.1001/post/DgprWuik4e3) | [Toddler and newborn: a quiet zone, fixed grocery money from day one](https://www.threads.com/@carecash.me/post/Dg9k-VGIHyT) | 0 | 0 | |
+| Tue 15 Dec 16:15 | [@lucky.cat.ct · 請了外勞，吃飯費怎麼付？](https://www.threads.com/@lucky.cat.ct/post/Dg4tKTrI1rN) | [Food money: eat together or a fixed weekly amount; confirm, keep receipts (mentions CareCash)](https://www.threads.com/@carecash.me/post/Dg9k6aaIIwr) | 0 | 0 | |
 | Fri 11 Dec 22:11 | [@halftime.journey2026 · 寶寶去公托一直感冒，外籍幫傭申請中](https://www.threads.com/@halftime.journey2026/post/DgtzZfTGtLQ) | [Waiting for a helper: nanny two or three days, settle the money rules meanwhile](https://www.threads.com/@carecash.me/post/Dgz6afkoHfe) | 14 | 0 | |
 | Fri 11 Dec 22:09 | [@last_singingbowl · 24小時看護一天 3000，怎麼辦？](https://www.threads.com/@last_singingbowl/post/Dgq6yKnkrgk) | [Hospital caregiver: ask about shared ward care, agree on three numbers first](https://www.threads.com/@carecash.me/post/Dgz6SBJIFvl) | 6 | 0 | |
 | Thu 10 Dec 22:05 | [@imhsuice · 醫院看護要寫契約嗎？餐費另外付嗎？](https://www.threads.com/@imhsuice/post/DgpOzLTEz8W) | [Hospital caregiver: agree on LINE what's included, confirm each cash payment](https://www.threads.com/@carecash.me/post/DgxVAMbk16_) | 0 | 0 | |

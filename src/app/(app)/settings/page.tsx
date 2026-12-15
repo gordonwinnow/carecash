@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Barcode as BarcodeIcon, Bell, ClipboardCheck, Crown, FlaskConical, Globe, House, MessageSquareText, Palette, Plus, ReceiptText, UserRound } from "lucide-react";
+import { Barcode as BarcodeIcon, Bell, ClipboardCheck, Crown, FlaskConical, Globe, House, MessageSquareText, Palette, PenLine, Plus, ReceiptText, UserRound } from "lucide-react";
 import { db } from "@/lib/db";
-import { getT, labsOn, requireCtx } from "@/lib/ctx";
+import { getT, labsOn, requireCtx, signatureAck } from "@/lib/ctx";
 import { LabsSwitch } from "@/components/labs";
+import { AckModeSwitch } from "@/components/sign";
 import { changeRole, deleteEmptyFamily, removeMember, renameMe, switchFamily } from "../../actions";
 import { ActionButton, PageTitle, Submit } from "@/components/ui";
 import { ColorPicker, LanguagePicker, SignOutButton } from "@/components/settings";
@@ -111,6 +112,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </div>
         </form>
       </section>
+
+      {isAdmin && (
+        <section className="card space-y-3">
+          <SettingHead icon={<PenLine size={20} />}>{t("ackModeTitle")}</SettingHead>
+          <AckModeSwitch initial={signatureAck(me.family_id) ? "signature" : "tap"} />
+        </section>
+      )}
 
       {isAdmin && (
         <section className="card space-y-3">

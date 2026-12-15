@@ -3,10 +3,11 @@ import { Check, Info, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getLang, getT, requireCtx } from "@/lib/ctx";
 import { historyOf } from "@/lib/audit";
-import { dayKey, today } from "@/lib/format";
+import { day, dayKey, today } from "@/lib/format";
 import { deleteCash, updateCash } from "../../../actions";
 import { ActionButton, AmountInput, BackHeader, Submit } from "@/components/ui";
 import { ByLine, ChangeList } from "@/components/changes";
+import { Signed } from "@/components/signed";
 import { SectionHead } from "@/components/rows";
 
 export default async function EditCash({ params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +18,7 @@ export default async function EditCash({ params }: { params: Promise<{ id: strin
   const c = db
     .prepare("select c.*, m.name as caretaker from cash c join member m on m.id = c.caretaker_id where c.id = ? and c.family_id = ?")
     .get(id, me.family_id) as
-    | { id: string; caretaker_id: string; created_by: string | null; amount: number; note: string | null; confirmed_at: number | null; created_at: number; ack_at: number | null; caretaker: string }
+    | { id: string; caretaker_id: string; created_by: string | null; amount: number; note: string | null; confirmed_at: number | null; created_at: number; ack_at: number | null; ack_sig: string | null; caretaker: string }
     | undefined;
   const isAdmin = me.role === "admin";
   const own = !!c && c.created_by === me.id && c.caretaker_id === me.id;
@@ -31,6 +32,7 @@ export default async function EditCash({ params }: { params: Promise<{ id: strin
         <BackHeader title={t("editCash")} href="/history" />
         <ByLine rows={changes} t={t} lang={lang} />
         {isAdmin && <p className="-mt-3 px-1 text-lg text-muted">{t("cashTo", { name: c.caretaker })}</p>}
+        {c.ack_at && <Signed sig={c.ack_sig} label={t("signedReceived", { day: day(c.ack_at, lang) })} />}
         <AmountInput initial={c.amount} />
         <p className="flex items-start gap-2 px-1 text-[15px] text-muted">
           <Info size={18} className="mt-0.5 shrink-0" /> {t("reagree")}

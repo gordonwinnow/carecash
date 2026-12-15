@@ -153,6 +153,12 @@ function open() {
   create index if not exists feedback_user on feedback(user_id);`);
   // Labs: experimental employer tools (checklist, bilingual salary slip). Off unless an employer turns it on.
   addColumn(d, "family", "labs", "integer not null default 0");
+  // How a caretaker confirms money she received: one tap (default) or a signature drawn on screen
+  addColumn(d, "family", "ack_mode", "text not null default 'tap'");
+  addColumn(d, "cash", "ack_sig", "text");
+  addColumn(d, "record", "ack_sig", "text");
+  // A salary payment: cash or bank transfer (the photo field holds an optional transfer screenshot)
+  addColumn(d, "record", "method", "text");
   // A caretaker's key dates, set by an employer, so the checklist can work out due dates (YYYY-MM-DD)
   addColumn(d, "member", "arrival_date", "text");
   addColumn(d, "member", "contract_start", "text");

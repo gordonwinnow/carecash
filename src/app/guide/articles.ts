@@ -3,6 +3,20 @@ export type Article = { slug: string; title: string; description: string; publis
 
 export const ARTICLES: Article[] = [
   {
+    slug: "salary-disputes-cash-pay-records",
+    title: "薪資糾紛怎麼避免：1955 申訴常見原因，與現金發薪怎麼留紀錄",
+    description:
+      "家裡請看護、幫傭，最容易走到申訴的往往是薪水。整理 1955 申訴常見的五種原因、一套固定日期加明細的發薪方式，以及現金發薪怎麼留下雙方都認的紀錄。",
+    published: "2026-12-16",
+  },
+  {
+    slug: "helper-first-week-household-cash",
+    title: "有小孩後請幫傭：第一週，家用金、採買和規矩怎麼一開始就講好",
+    description:
+      "有了小孩請幫傭或阿姨，第一週最容易卡在錢：家用金怎麼給、尿布奶粉誰買、收據要不要、她先墊錢怎麼辦。整理三種給法、第一週每天做什麼，與雙薪家庭常見問題。",
+    published: "2026-12-16",
+  },
+  {
     slug: "caregiver-day-off-and-household-cash",
     title: "看護休假那天，家用金、三餐、照顧怎麼安排",
     description:

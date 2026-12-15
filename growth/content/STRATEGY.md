@@ -11,7 +11,12 @@
 | E. Helper families (請家庭幫傭) | Families, often with young children, whose live-in helper or maid (家庭移工 / 幫傭) does the groceries and household shopping | Same money questions with a different basket: groceries plus diapers, formula, kids' supplies; two busy parents giving cash; receipts; the helper paying first |
 | D. The worker (移工) | Indonesian/Vietnamese/Filipino/Thai caregivers | Her rights around money, how records protect her (Indonesian content on /id) |
 
-**Founder direction (Dec 6): lead with helper families, less 長照.** New content goes about 70% to families with young kids who hired a home helper (foreign 家庭幫傭, or any 阿姨, nanny or helper who buys groceries with the family's money) and about 30% to elder care. Elder-care post sets already scheduled through February stay. Note: legal foreign 家庭幫傭 are few, so the reach comes from the wider "anyone who shops with our money" framing and from parenting communities (Threads parents, FB 親子 groups, Dcard 親子板), not from brokers.
+**Broker insights (Dec 15), these override the Dec 6 note below:**
+- The market is about 80% elder care and 20% child-care helpers. Content overall: about 70% elder care, 30% helper families. Brokers, SEO, Facebook groups and reply rounds lean elder care; the founder's personal Threads and meetups lean helper families.
+- Household cash is used three ways, about a third each: 一筆錢 (fixed amount or monthly sum), 單次給 (cash per trip, change returned), 雇主經手 (employer buys). Every piece names which of the 3 it is about. The 6-model taxonomy below is detail under these 3.
+- Salary is mostly paid in cash, some by transfer. Content also covers salary: hand it over with both sides confirming and a bilingual slip, never deduct household cash from it. Position as 家用金＋薪資，雙方確認、有紀錄.
+
+**Founder direction (Dec 6, superseded on the ratio): lead with helper families, less 長照.** New content goes about 70% to families with young kids who hired a home helper (foreign 家庭幫傭, or any 阿姨, nanny or helper who buys groceries with the family's money) and about 30% to elder care. Elder-care post sets already scheduled through February stay. Note: legal foreign 家庭幫傭 are few, so the reach comes from the wider "anyone who shops with our money" framing and from parenting communities (Threads parents, FB 親子 groups, Dcard 親子板), not from brokers.
 
 **Founder direction (Dec 2):** CareCash is (primarily) for any 家庭移工 who handles household money, including the home helper or maid who does the groceries, not only elder-care 看護. Every post set, article and reply round should reach helper families too: use 「看護、幫傭」 or 「家庭移工」 rather than 看護 alone, add helper examples (kids, diapers, formula), and include 幫傭 search terms.
 

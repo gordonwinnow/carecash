@@ -20,16 +20,16 @@ export type LandingCopy = {
 const zh: LandingCopy = {
   meta: {
     title: "CareCash 家用金｜外籍看護、幫傭的家用金記帳 App（免費）",
-    description: "給家裡有外籍看護或幫傭的家庭：看護、幫傭拍收據記帳、交錢雙方確認，雇主隨時看到家用金餘額。支援印尼文、越南文、菲律賓文、泰文等 10 種語言，免費、免下載。",
+    description: "給家裡有外籍看護或幫傭的家庭：看護、幫傭拍收據記帳、交錢雙方確認，雇主隨時看到家用金餘額。支援印尼文、越南文、菲律賓文、泰文等 10 種語言。",
   },
   nav: { guide: "指南", signIn: "登入", openApp: "開啟 App", partners: "仲介公司合作", privacy: "隱私權政策", guideFooter: "家用金指南" },
   hero: {
     badge: "給家裡有看護或幫傭的家庭",
     title1: "看護、幫傭的家用金",
     title2: "每一筆都清楚",
-    sub: "看護拍收據記帳、交錢雙方確認，你隨時在手機上看到餘額。不用每週對帳，也不會因為菜錢傷感情。",
+    sub: "看護拍收據記帳、交錢雙方確認，你有空看一眼就好。發薪水也能雙方確認、簽名簽收，不會因為錢傷感情。",
     cta: "免費開始使用",
-    note: "免費・免下載・支援 Bahasa Indonesia、Tiếng Việt、Tagalog、ภาษาไทย 等 10 種語言",
+    note: "支援 Bahasa Indonesia、Tiếng Việt、Tagalog、ภาษาไทย 等 10 種語言",
   },
   pains: {
     title: "這些情況，你熟悉嗎？",
@@ -85,9 +85,9 @@ const en: LandingCopy = {
     badge: "For families with a live-in caregiver or helper",
     title1: "Household cash,",
     title2: "every dollar clear",
-    sub: "Your caregiver logs each expense with a receipt photo, both of you confirm every handover, and you see the balance on your phone anytime. No weekly receipt checks, no arguments over grocery money.",
+    sub: "Your caregiver logs each expense with a receipt photo, both of you confirm every handover, and you see the balance on your phone anytime. Salary handovers can be confirmed and signed too. No weekly receipt checks, no arguments over money.",
     cta: "Start free",
-    note: "Free · No download · 10 languages incl. Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 languages incl. Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "Sound familiar?",
@@ -145,7 +145,7 @@ const id: LandingCopy = {
     title2: "setiap rupiah jelas",
     sub: "Perawat mencatat setiap belanja dengan foto struk, setiap serah terima uang dikonfirmasi kedua pihak, dan saldo terlihat di HP kapan saja. Tidak perlu cocokkan struk tiap minggu, tidak ada salah paham soal uang belanja.",
     cta: "Mulai gratis",
-    note: "Gratis · Tanpa unduh · 10 bahasa termasuk Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 bahasa termasuk Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "Pernah mengalami ini?",
@@ -203,7 +203,7 @@ const vi: LandingCopy = {
     title2: "từng khoản đều rõ ràng",
     sub: "Người chăm sóc ghi từng khoản chi kèm ảnh hóa đơn, mỗi lần giao tiền đều được hai bên xác nhận, và bạn xem số dư trên điện thoại bất cứ lúc nào. Không cần đối chiếu hóa đơn mỗi tuần, không còn hiểu lầm vì tiền chợ.",
     cta: "Bắt đầu miễn phí",
-    note: "Miễn phí · Không cần tải · 10 ngôn ngữ gồm Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 ngôn ngữ gồm Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "Bạn có gặp những điều này?",
@@ -261,7 +261,7 @@ const tl: LandingCopy = {
     title2: "malinaw ang bawat piso",
     sub: "Itinatala ng caregiver ang bawat gastos na may litrato ng resibo, kinukumpirma ninyong dalawa ang bawat abot ng pera, at makikita mo ang balanse sa phone kahit kailan. Wala nang lingguhang pag-check ng resibo, wala nang tampuhan dahil sa pambili.",
     cta: "Magsimula nang libre",
-    note: "Libre · Walang download · 10 wika kasama ang Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 wika kasama ang Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "Pamilyar ba ito?",
@@ -319,7 +319,7 @@ const th: LandingCopy = {
     title2: "ชัดเจนทุกบาท",
     sub: "ผู้ดูแลบันทึกค่าใช้จ่ายทุกรายการพร้อมรูปใบเสร็จ ทั้งสองฝ่ายยืนยันทุกครั้งที่ส่งเงิน และคุณดูยอดคงเหลือในมือถือได้ตลอดเวลา ไม่ต้องตรวจใบเสร็จทุกสัปดาห์ ไม่ต้องผิดใจกันเรื่องเงินค่ากับข้าว",
     cta: "เริ่มใช้ฟรี",
-    note: "ฟรี · ไม่ต้องดาวน์โหลด · 10 ภาษา รวม Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 ภาษา รวม Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "เคยเจอแบบนี้ไหม?",
@@ -377,7 +377,7 @@ const ja: LandingCopy = {
     title2: "一円まで明確に",
     sub: "介護者がレシート写真付きで支出を記録し、現金の受け渡しは双方で確認。残高はスマホでいつでも見られます。毎週のレシート確認も、お金をめぐる気まずさもなくなります。",
     cta: "無料で始める",
-    note: "無料・ダウンロード不要・インドネシア語、ベトナム語、タガログ語、タイ語など10言語",
+    note: "インドネシア語、ベトナム語、タガログ語、タイ語など10言語",
   },
   pains: {
     title: "こんなこと、ありませんか？",
@@ -435,7 +435,7 @@ const ko: LandingCopy = {
     title2: "한 푼까지 투명하게",
     sub: "간병인이 영수증 사진과 함께 지출을 기록하고, 현금 전달은 양쪽이 확인합니다. 잔액은 휴대폰으로 언제든지. 매주 영수증 대조도, 장보기 돈 때문에 서운할 일도 없습니다.",
     cta: "무료로 시작하기",
-    note: "무료 · 다운로드 불필요 · 인도네시아어, 베트남어, 타갈로그어, 태국어 등 10개 언어",
+    note: "인도네시아어, 베트남어, 타갈로그어, 태국어 등 10개 언어",
   },
   pains: {
     title: "이런 적 있으신가요?",
@@ -493,7 +493,7 @@ const es: LandingCopy = {
     title2: "claro hasta el último peso",
     sub: "Tu cuidadora registra cada gasto con foto del recibo, ambas partes confirman cada entrega y ves el saldo en el móvil cuando quieras. Sin revisar recibos cada semana, sin malentendidos por el dinero de la compra.",
     cta: "Empezar gratis",
-    note: "Gratis · Sin descargas · 10 idiomas, incluidos Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 idiomas, incluidos Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "¿Te suena?",
@@ -551,7 +551,7 @@ const fr: LandingCopy = {
     title2: "clair au centime près",
     sub: "Votre aide note chaque dépense avec la photo du ticket, vous confirmez tous les deux chaque remise d'argent, et vous voyez le solde sur votre téléphone. Plus de vérification de tickets chaque semaine, plus de malentendus sur l'argent des courses.",
     cta: "Commencer gratuitement",
-    note: "Gratuit · Sans téléchargement · 10 langues dont Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
+    note: "10 langues dont Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย",
   },
   pains: {
     title: "Ça vous parle ?",

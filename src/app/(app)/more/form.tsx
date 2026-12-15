@@ -1,10 +1,10 @@
-import { Check, House, UserRound } from "lucide-react";
+import { Banknote, Check, House, Landmark, UserRound } from "lucide-react";
 import { KINDS, kindIconId, today } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { AmountInput, ChipGroup, PhotoInput, Submit } from "@/components/ui";
 import { Badge } from "@/components/icons";
 
-type Initial = { kind: string; amount: number; caretaker_id: string | null; date: string; note: string | null; photo: string | null; shared: number };
+type Initial = { kind: string; amount: number; caretaker_id: string | null; date: string; note: string | null; photo: string | null; shared: number; method?: string | null };
 
 export function RecordFields({ t, caretakers, initial, forWho }: { t: T; caretakers: { id: string; name: string }[]; initial?: Initial; forWho?: string }) {
   return (
@@ -29,6 +29,19 @@ export function RecordFields({ t, caretakers, initial, forWho }: { t: T; caretak
           />
         </div>
       )}
+      {/* For a salary: cash or bank transfer (a transfer screenshot can go in the photo below). Ignored for other kinds */}
+      <div>
+        <div className="label">{t("payMethod")}</div>
+        <ChipGroup
+          name="method"
+          cols={2}
+          initial={initial?.method ?? "cash"}
+          options={[
+            { value: "cash", label: t("methodCash"), icon: <Banknote size={22} /> },
+            { value: "transfer", label: t("methodTransfer"), icon: <Landmark size={22} /> },
+          ]}
+        />
+      </div>
       <div>
         <label className="label" htmlFor="note">{t("note")}</label>
         <input id="note" name="note" className="field" maxLength={200} defaultValue={initial?.note ?? ""} />

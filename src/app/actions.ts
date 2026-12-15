@@ -40,7 +40,7 @@ function clientId(fd: FormData) {
 // Row shapes kept in the change history (photos are recorded by name only)
 type CashRow = { id: string; family_id: string; caretaker_id: string; amount: number; note: string | null; created_by: string | null; created_at: number; ack_at: number | null; confirmed_at: number | null };
 type ExpenseRow = { id: string; family_id: string; member_id: string; amount: number; category: string; note: string | null; photo: string | null; spent_at: number };
-type RecordRow = { id: string; family_id: string; caretaker_id: string | null; kind: string; amount: number; note: string | null; photo: string | null; date: string; shared: number; ack_at: number | null };
+type RecordRow = { id: string; family_id: string; caretaker_id: string | null; kind: string; amount: number; note: string | null; photo: string | null; date: string; shared: number; ack_at: number | null; method: string | null };
 
 const cashView = (r: CashRow) => ({ amount: r.amount, note: r.note, date: dayKey(r.ack_at ?? r.created_at) });
 const expenseView = (r: ExpenseRow) => ({ amount: r.amount, category: r.category, note: r.note, photo: r.photo, payer: r.member_id, date: dayKey(r.spent_at) });
@@ -251,10 +251,30 @@ export async function updateCash(cashId: string, fd: FormData) {
   done("/history");
 }
 
-export async function ackCash(cashId: string) {
+/** How this family's caretakers confirm money they received: "tap" (default) or "signature". */
+async function ackModeOf(familyId: string) {
+  const r = db.prepare("select ack_mode from family where id = ?").get(familyId) as { ack_mode: string } | undefined;
+  return r?.ack_mode === "signature" ? "signature" : "tap";
+}
+
+/** A signature drawn on screen: a small PNG data URL, required when the family asks for signatures. */
+async function ackSignature(familyId: string, sig?: string) {
+  const ok = typeof sig === "string" && sig.startsWith("data:image/png;base64,") && sig.length < 300_000;
+  if ((await ackModeOf(familyId)) === "signature" && !ok) throw new Error("Signature required");
+  return ok ? sig! : null;
+}
+
+export async function setAckMode(mode: "tap" | "signature") {
+  const { me } = await requireAdmin();
+  db.prepare("update family set ack_mode = ? where id = ?").run(mode === "signature" ? "signature" : "tap", me.family_id);
+  done();
+}
+
+export async function ackCash(cashId: string, sig?: string) {
   const { me } = await requireCtx();
+  const signature = await ackSignature(me.family_id, sig);
   await watchBalance(me.family_id, me.id, () => {
-    const r = db.prepare("update cash set ack_at = ? where id = ? and caretaker_id = ? and ack_at is null").run(Date.now(), cashId, me.id);
+    const r = db.prepare("update cash set ack_at = ?, ack_sig = ? where id = ? and caretaker_id = ? and ack_at is null").run(Date.now(), signature, cashId, me.id);
     if (r.changes) logChange(me.family_id, me.id, "cash", cashId, "ack", null, null, me.id);
   });
   done();
@@ -386,7 +406,9 @@ function recordFields(fd: FormData, familyId: string) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("date"))) ? String(fd.get("date")) : new Date().toISOString().slice(0, 10);
   // A salary paid to a caretaker is always shown to her, since she confirms she received it
   const salaryFor = kind === "salary" && !!caretaker;
-  return { kind, caretaker_id: caretaker, date, amount: amountOf(fd), note: text(fd, "note"), shared: salaryFor || fd.get("shared") ? 1 : 0 };
+  // Salary: paid in cash (most families) or by bank transfer
+  const method = kind === "salary" ? (fd.get("method") === "transfer" ? "transfer" : "cash") : null;
+  return { kind, caretaker_id: caretaker, date, amount: amountOf(fd), note: text(fd, "note"), shared: salaryFor || fd.get("shared") ? 1 : 0, method };
 }
 const needsAck = (r: { kind: string; caretaker_id: string | null }) => r.kind === "salary" && !!r.caretaker_id;
 
@@ -396,8 +418,8 @@ export async function addRecord(fd: FormData) {
   const photo = await savePhoto(fd);
   const id = newId();
   db.prepare(
-    "insert into record (id, family_id, caretaker_id, kind, amount, note, photo, date, shared, created_by, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-  ).run(id, me.family_id, f.caretaker_id, f.kind, f.amount, f.note, photo, f.date, f.shared, me.id, Date.now());
+    "insert into record (id, family_id, caretaker_id, kind, amount, note, photo, date, shared, created_by, created_at, method) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  ).run(id, me.family_id, f.caretaker_id, f.kind, f.amount, f.note, photo, f.date, f.shared, me.id, Date.now(), f.method);
   logChange(me.family_id, me.id, "record", id, "create", null, { ...f, photo }, needsAck(f) ? f.caretaker_id : null);
   done("/more");
 }
@@ -413,9 +435,10 @@ export async function updateRecord(recordId: string, fd: FormData) {
   const f = recordFields(fd, me.family_id);
   const photo = (await savePhoto(fd)) ?? r.photo;
   // A salary she already confirmed has to be confirmed again if the amount or the person changes
-  const ack_at = needsAck(f) && needsAck(r) && f.amount === r.amount && f.caretaker_id === r.caretaker_id ? r.ack_at : null;
-  db.prepare("update record set kind = ?, amount = ?, note = ?, date = ?, shared = ?, caretaker_id = ?, photo = ?, ack_at = ? where id = ?").run(
-    f.kind, f.amount, f.note, f.date, f.shared, f.caretaker_id, photo, ack_at, r.id,
+  const keep = needsAck(f) && needsAck(r) && f.amount === r.amount && f.caretaker_id === r.caretaker_id;
+  const ack_at = keep ? r.ack_at : null;
+  db.prepare("update record set kind = ?, amount = ?, note = ?, date = ?, shared = ?, caretaker_id = ?, photo = ?, ack_at = ?, ack_sig = case when ? then ack_sig else null end, method = ? where id = ?").run(
+    f.kind, f.amount, f.note, f.date, f.shared, f.caretaker_id, photo, ack_at, keep ? 1 : 0, f.method, r.id,
   );
   logChange(me.family_id, me.id, "record", r.id, "update", recordView(r), { ...f, photo }, needsAck(f) ? f.caretaker_id : null);
   done("/more");
@@ -431,11 +454,12 @@ export async function toggleShare(recordId: string) {
 }
 
 /** The caretaker confirms she received her salary. */
-export async function ackRecord(recordId: string) {
+export async function ackRecord(recordId: string, sig?: string) {
   const { me } = await requireCtx();
+  const signature = await ackSignature(me.family_id, sig);
   const r = db
-    .prepare("update record set ack_at = ? where id = ? and caretaker_id = ? and kind = 'salary' and ack_at is null")
-    .run(Date.now(), recordId, me.id);
+    .prepare("update record set ack_at = ?, ack_sig = ? where id = ? and caretaker_id = ? and kind = 'salary' and ack_at is null")
+    .run(Date.now(), signature, recordId, me.id);
   if (r.changes) logChange(me.family_id, me.id, "record", recordId, "ack", null, null, me.id);
   done();
 }

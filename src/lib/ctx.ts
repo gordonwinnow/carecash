@@ -57,6 +57,11 @@ export async function requireAdmin() {
 }
 
 /** Whether the family has turned on Labs (experimental employer tools). */
+/** True when this family's caretakers confirm money received with a signature instead of one tap. */
+export function signatureAck(familyId: string) {
+  return (db.prepare("select ack_mode from family where id = ?").get(familyId) as { ack_mode: string } | undefined)?.ack_mode === "signature";
+}
+
 export function labsOn(familyId: string) {
   return !!(db.prepare("select labs from family where id = ?").get(familyId) as { labs: number } | undefined)?.labs;
 }

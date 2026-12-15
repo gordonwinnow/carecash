@@ -2,11 +2,12 @@ import Link from "next/link";
 import { SaveStatus } from "@/components/instant";
 import { Banknote, Barcode as BarcodeIcon, Camera, Check, HandCoins, Hourglass, MessageCircle, Users, Wallet, HeartHandshake, Plus } from "lucide-react";
 import { db } from "@/lib/db";
-import { getLang, getT, householdBalance, requireCtx, type Member } from "@/lib/ctx";
+import { getLang, getT, householdBalance, requireCtx, signatureAck, type Member } from "@/lib/ctx";
 import { day, money, TZ } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { ackCash, ackRecord, confirmCash, deleteCash } from "../../actions";
 import { ActionButton } from "@/components/ui";
+import { SignAck } from "@/components/sign";
 import { Barcode } from "@/components/barcode";
 import { EntryRow, RowList, SectionHead, Empty } from "@/components/rows";
 
@@ -76,10 +77,12 @@ function CaretakerHome({ me, t, lang, carrier }: { me: Member; t: T; lang: strin
   // Salary an employer recorded for her, waiting for her to confirm
   const salaries = db
     .prepare(
-      `select r.id, r.amount, r.date, m.name as payer from record r left join member m on m.id = r.created_by
+      `select r.id, r.amount, r.date, r.method, m.name as payer from record r left join member m on m.id = r.created_by
        where r.caretaker_id = ? and r.kind = 'salary' and r.ack_at is null order by r.date`,
     )
-    .all(me.id) as { id: string; amount: number; date: string; payer: string | null }[];
+    .all(me.id) as { id: string; amount: number; date: string; method: string | null; payer: string | null }[];
+  // The family may ask her to sign instead of tapping when she receives money
+  const sign = signatureAck(me.family_id);
   const b = householdBalance(me.family_id);
   // Her own low-balance line (default NT$1,000): the moment she may not dare to ask for more
   const low = (db.prepare("select low_threshold from member where id = ?").get(me.id) as { low_threshold: number }).low_threshold;
@@ -97,23 +100,31 @@ function CaretakerHome({ me, t, lang, carrier }: { me: Member; t: T; lang: strin
 
       {pending.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("gaveYou", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>
-          <ActionButton action={ackCash.bind(null, c.id)} className="btn-good">
-            <Check size={26} strokeWidth={2.6} /> {t("iReceived")}
-          </ActionButton>
+          {sign ? (
+            <SignAck action={ackCash.bind(null, c.id)} />
+          ) : (
+            <ActionButton action={ackCash.bind(null, c.id)} className="btn-good">
+              <Check size={26} strokeWidth={2.6} /> {t("iReceived")}
+            </ActionButton>
+          )}
         </PendingCard>
       ))}
       {salaries.map((r) => (
         <PendingCard
           key={r.id}
           icon={<Wallet size={20} />}
-          title={t("salaryPaid", { name: r.payer ?? "" })}
+          title={`${t("salaryPaid", { name: r.payer ?? "" })}${r.method ? ` · ${t(r.method === "transfer" ? "methodTransfer" : "methodCash")}` : ""}`}
           amount={money(r.amount, me.currency)}
           note={null}
           at={day(Date.parse(`${r.date}T12:00:00+08:00`), lang)}
         >
-          <ActionButton action={ackRecord.bind(null, r.id)} className="btn-good">
-            <Check size={26} strokeWidth={2.6} /> {t("iReceived")}
-          </ActionButton>
+          {sign ? (
+            <SignAck action={ackRecord.bind(null, r.id)} />
+          ) : (
+            <ActionButton action={ackRecord.bind(null, r.id)} className="btn-good">
+              <Check size={26} strokeWidth={2.6} /> {t("iReceived")}
+            </ActionButton>
+          )}
         </PendingCard>
       ))}
 

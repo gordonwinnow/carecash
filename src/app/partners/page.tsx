@@ -41,14 +41,14 @@ export default function Partners() {
           <p className="mx-auto mb-4 inline-block rounded-full bg-accent-soft px-4 py-1.5 text-sm font-bold text-accent-ink">給人力仲介公司</p>
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">讓雇主和看護之間<br />少一件需要調解的事</h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted sm:text-xl">
-            CareCash 家用金 讓每筆家用金都有收據、交錢收錢雙方確認。免費提供給您的雇主客戶，減少您處理家用金糾紛的時間。
+            現金發薪也有簽收紀錄：雇主記下現金或轉帳，看護按收到或簽名確認；每筆家用金也有收據、雙方確認。提供給您的雇主客戶，減少您處理薪資與家用金糾紛的時間。
           </p>
           {/* Act on it right away: book the intro, or see both sides of the app in a minute without signing up */}
           <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
             <a href="#contact" className="btn-primary">預約 15 分鐘介紹</a>
             <Link href="/sign-in#demo" className="btn-soft">1 分鐘看雇主＋看護畫面</Link>
           </div>
-          <p className="mt-3 text-sm text-muted">免費・試用不用註冊・附多語說明單張</p>
+          <p className="mt-3 text-sm text-muted">試用不用註冊・附多語說明單張</p>
         </section>
 
         {/* What the employer and the caregiver actually see, so a broker doesn't have to imagine it */}

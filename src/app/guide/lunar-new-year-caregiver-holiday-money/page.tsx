@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "../../landing";
 import { article } from "../articles";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = article("lunar-new-year-caregiver-holiday-money")!;
 
@@ -150,6 +151,8 @@ export default function ArticlePage() {
             第一次幫看護準備家用金？請看{" "}
             <Link href="/guide/household-cash-for-caregivers" className="font-bold text-accent-ink underline underline-offset-4">第一次請外籍看護：家用金怎麼給、怎麼記帳</Link>。
           </P>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">過年的帳，也交給手機</p>

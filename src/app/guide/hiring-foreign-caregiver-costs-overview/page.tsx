@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "../../landing";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = {
   slug: "hiring-foreign-caregiver-costs-overview",
@@ -236,6 +237,8 @@ export default function ArticlePage() {
             想估伙食費和家用金一個月要多少？請看{" "}
             <Link href="/guide/caregiver-food-and-household-cash-per-month" className="font-bold text-accent-ink underline underline-offset-4">外籍看護伙食費、家用金一個月多少？三種錢分清楚</Link>。
           </P>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">最會變的那筆錢，從第一天就記清楚</p>

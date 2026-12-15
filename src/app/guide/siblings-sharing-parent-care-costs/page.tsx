@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "../../landing";
 import { article } from "../articles";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = article("siblings-sharing-parent-care-costs")!;
 
@@ -153,6 +154,8 @@ export default function ArticlePage() {
             想知道家用金一個月大概要準備多少？請看{" "}
             <Link href="/guide/caregiver-food-and-household-cash-per-month" className="font-bold text-accent-ink underline underline-offset-4">外籍看護伙食費、家用金一個月多少？三種錢分清楚</Link>。
           </P>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">兄弟姊妹共用一本帳</p>

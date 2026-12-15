@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "../../landing";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = {
   slug: "elderly-parent-living-alone-with-caregiver",
@@ -176,6 +177,8 @@ export default function ArticlePage() {
             兄弟姊妹要一起出錢？請看{" "}
             <Link href="/guide/siblings-sharing-parent-care-costs" className="font-bold text-accent-ink underline underline-offset-4">兄弟姊妹分攤爸媽的看護費、家用金：怎麼算才不吵架</Link>。
           </P>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">人不在家，帳也看得到</p>

@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "../../landing";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = {
   slug: "talking-about-money-with-caregiver",
@@ -208,6 +209,8 @@ export default function ArticlePage() {
             還沒決定家用金怎麼給？請看{" "}
             <Link href="/guide/how-employers-give-grocery-money" className="font-bold text-accent-ink underline underline-offset-4">家庭移工買菜怎麼給錢？6 種常見方式比較</Link>。
           </P>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">這些句子，App 裡都有</p>

@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "../../landing";
 import { article } from "../articles";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = article("caregiver-food-and-halal")!;
 
@@ -174,6 +175,8 @@ export default function ArticlePage() {
               </div>
             ))}
           </div>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">伙食費、家用金，分開記清楚</p>

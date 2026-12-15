@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "../../landing";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = {
   slug: "caregiver-day-off-and-household-cash",
@@ -169,6 +170,8 @@ export default function ArticlePage() {
             過年、開齋節這類長假怎麼安排，請看{" "}
             <A_ href="/guide/lunar-new-year-caregiver-holiday-money">過年請外籍看護：放假、紅包、加班費與家用金怎麼安排</A_>。
           </P>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">她休假，帳也不會亂</p>

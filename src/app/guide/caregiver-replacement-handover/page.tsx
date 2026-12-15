@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "../../landing";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = {
   slug: "caregiver-replacement-handover",
@@ -168,6 +169,8 @@ export default function ArticlePage() {
               </div>
             ))}
           </div>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">好好結束，乾淨地重新開始</p>

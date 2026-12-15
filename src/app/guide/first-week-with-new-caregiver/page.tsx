@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "../../landing";
 import { article } from "../articles";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = article("first-week-with-new-caregiver")!;
 
@@ -200,6 +201,8 @@ export default function ArticlePage() {
               </div>
             ))}
           </div>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">第一週，就把家用金的習慣建立好</p>

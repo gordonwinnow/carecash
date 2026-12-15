@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "../../landing";
 import { RelatedArticles } from "../related";
 import { ShareArticle } from "../share";
+import { AppPreview } from "../app-preview";
 
 const A = {
   slug: "helper-first-week-household-cash",
@@ -137,6 +138,8 @@ export default function ArticlePage() {
               </div>
             ))}
           </div>
+
+          <AppPreview />
 
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">她記帳，你有空看一眼就好</p>

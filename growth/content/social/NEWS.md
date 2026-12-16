@@ -1,0 +1,15 @@
+# News watch (跟進時事)
+
+The daily Threads round adds a line here when it spots news our audience is talking about (家庭移工, 外籍看護 and 幫傭 rules, 長照, parenting costs). The weekly review prunes stale items.
+For each item: the date, the story with a link, and **our practical angle**. We never take sides in worker-versus-employer fights. Only items with a real angle for families go here.
+
+## Live
+| Date | Story | Our angle | Expires |
+|---|---|---|---|
+| Dec 14 | Labor Ministry will propose within a month a way to drop the 1-month 照護空窗期 for family employers (shorter gap, more support, fewer forms) ([CNA](https://www.cna.com.tw/news/ahel/202612140204.aspx), [LTN](https://ec.ltn.com.tw/article/breakingnews/5672653)) | When a caregiver leaves: settle the household cash and receipts on her last day, write down what's left, and hand the same float to the next person. Who pays during the gap (temporary caregiver, the broker's daily fee) should be agreed among siblings up front. | Mid-Jan, when the proposal is out |
+| Dec 20 | Migrant-worker union and employer groups both rally at Taipei Main Station ([LTN](https://ec.ltn.com.tw/article/breakingnews/5672653), [knews](https://www.knews.com.tw/news/A8CA7EB68D6A2875B7FF6425D6B1C908)) | Heated, so we don't reply in the debate threads. Only practical side questions (money, records) are fair game. | Dec 22 |
+| Dec ~12 | Helper left after 2 weeks; the employer may lose over NT$110,000 ([TVBS](https://news.tvbs.com.tw/life/4065199)) | Keep money records from day one: handover confirmations and receipts make the settlement clear if things end early. | Dec 31 |
+| Ongoing | 2026 mid-level (中階) caregiver pay of about NT$26,000, plus 就業安定費 and 健保 | Cost-of-hiring threads: list the full monthly total, including household cash. | — |
+
+## Archive
+(the weekly review moves expired items here, one line each)

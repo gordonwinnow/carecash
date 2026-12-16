@@ -78,6 +78,7 @@ Don't join or post without the founder's OK.
 ### 17. Threads reply round (standing, 2× a week: Tue and Fri evenings)
 The founder wants replies in other people's threads to keep going, not just the Nov 27 batch.
 Do the steps in this order:
+0. **Read the playbook and the news first.** `growth/content/social/PLAYBOOK.md` (current rules, running experiments) overrides the defaults below where they differ. Then spend 5 minutes on news: search the web for 外籍看護, 家庭幫傭, 移工 and 長照 news from the last 1–2 days, and add anything our audience is talking about to `growth/content/social/NEWS.md`, with our practical angle. Prefer threads about a live news item (跟進時事), never taking sides in worker-versus-employer debates.
 1. **Answer people first.** Open @carecash.me notifications. Reply to anyone who answered our posts or replies. Log each one in the tracker's "Back-and-forth" column.
 2. **Find new threads.** Search Threads (Recent tab) for:
    - 看護 菜錢

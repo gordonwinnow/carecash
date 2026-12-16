@@ -11,6 +11,9 @@ production to every family, so:
 
 - Every change goes through a PR with a green CI check, tracker and `growth/` commits included.
   Never push to `main`.
+  One exception until the Threads reply round moves off the Windows PC ("Duo"): its daily tracker
+  commits to `growth/content/social/` may still go to `main` as before. The loop is unchanged until
+  that cutover.
 - `~/Coding/HQ/GUARDRAILS.md` overrides `growth/PLAN.md` §8 ("ship directly", "the founder reviews
   in production").
 - Show the evidence (the commands below and what they printed; a screenshot at phone size for a

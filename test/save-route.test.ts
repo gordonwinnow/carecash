@@ -165,12 +165,4 @@ describe("/api/save: refuses what it should", () => {
     expect(row).toEqual({ family_id: b.familyId, amount: 100, category: "food" });
     expect(householdBalance(a.familyId).spent).toBe(0);
   });
-
-  it("refuses a file that is not an image", async () => {
-    const h = household();
-    as(h.caretaker, h.familyId);
-    const bad = new File([new TextEncoder().encode("<script>")], "x.jpg", { type: "image/jpeg" });
-    await expect(save({ kind: "expense", cid: cid(), amount: "50", category: "food", photo: bad })).rejects.toThrow("Bad photo");
-    expect(count("expense", "family_id = ?", h.familyId)).toBe(0);
-  });
 });

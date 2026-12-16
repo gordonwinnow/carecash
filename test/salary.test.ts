@@ -105,12 +105,13 @@ describe("confirming receipt (tap)", () => {
     expect(records(h.familyId)[0].ack_at).toBe(first);
   });
 
-  it("nobody else can confirm her salary: not the employer, not another caretaker, not another household", async () => {
+  it("nobody else can confirm her salary: not the employer, not a second caretaker, not another household", async () => {
     const h = household();
     const r = await paySalary(h);
+    const second = member(h.familyId, "caretaker", "second");
     const other = household("B");
-    for (const who of [h.admin, other.caretaker]) {
-      as(who, who === h.admin ? h.familyId : other.familyId);
+    for (const [who, fid] of [[h.admin, h.familyId], [second, h.familyId], [other.caretaker, other.familyId]] as const) {
+      as(who, fid);
       await ackRecord(r.id);
     }
     expect(records(h.familyId)[0].ack_at).toBeNull();

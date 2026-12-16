@@ -7,6 +7,10 @@ import { afterAll, vi } from "vitest";
  * Runs before each test file: a fresh, empty DATA_DIR in the OS temp folder (never the real .data),
  * and stand-ins for the parts of Next.js that only exist inside a request.
  */
+// Tests never talk to outside services, even when run in a shell that holds deployment secrets
+for (const k of Object.keys(process.env)) {
+  if (/^(AWS_|BUCKET_|VAPID_|APNS_|WHATSAPP_|GOOGLE_|APPLE_|LINE_|BETTER_AUTH_|SITE_URL|OWNER_EMAILS)/.test(k)) delete process.env[k];
+}
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "carecash-test-"));
 process.env.DATA_DIR = dir;
 delete (globalThis as { __db?: unknown }).__db;

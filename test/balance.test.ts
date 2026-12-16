@@ -80,7 +80,7 @@ describe("household balance: handovers in, expenses out", () => {
     expect(count("expense", "family_id = ?", h.familyId)).toBe(1);
   });
 
-  // BUG: amountOf() strips every character but digits and ".", so "-50" is saved as 50 instead of refused.
+  // BUG: amountOf() strips every character but digits and ".", so "-50" is saved as 50 (and "5e3" as 53) instead of refused.
   // The amount field in the app strips everything but digits, so only a hand-made request can send it. Low impact.
   it.fails("refuses a negative amount instead of saving it as positive", async () => {
     const h = household();
@@ -142,6 +142,16 @@ describe("edits, deletes and their history", () => {
     expect(householdBalance(h.familyId).spent).toBe(300);
   });
 
+  it("a caretaker cannot acknowledge cash meant for a second caretaker in the same household", async () => {
+    const h = household();
+    const second = member(h.familyId, "caretaker", "second caretaker");
+    as(h.admin, h.familyId);
+    await giveCashInstant(form({ who: second.memberId, amount: "1000" }));
+    as(h.caretaker, h.familyId);
+    await ackCash(cashOf(second.memberId)[0].id);
+    expect(householdBalance(h.familyId)).toMatchObject({ pending: 1000, left: 0 });
+  });
+
   it("a caretaker may delete cash she recorded herself only until an employer confirms it", async () => {
     const h = household();
     as(h.caretaker, h.familyId);
@@ -173,7 +183,7 @@ describe("one household cannot touch another", () => {
     expect(count("cash", "family_id in (?, ?)", a.familyId, b.familyId)).toBe(0);
   });
 
-  it("an employer cannot edit, delete or acknowledge another household's entries", async () => {
+  it("an employer cannot edit or delete another household's entries", async () => {
     const a = household("A");
     const b = household("B");
     await handover(b, 5000);
@@ -189,7 +199,7 @@ describe("one household cannot touch another", () => {
     expect(householdBalance(b.familyId)).toMatchObject({ received: 5000, spent: 400, left: 4600 });
   });
 
-  it("a caretaker cannot acknowledge cash meant for someone else", async () => {
+  it("a caretaker cannot acknowledge cash meant for another household's caretaker", async () => {
     const a = household("A");
     const b = household("B");
     as(b.admin, b.familyId);

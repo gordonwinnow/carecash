@@ -32,6 +32,7 @@ Impressions only matter if they move the steps after them.
 | Dec 16 | A news-hook reply (空窗期 proposal, Dec 20 rallies) gets more profile visits than an evergreen one | Profile visits per reply | running |
 
 ## What we've learned (newest first)
+- **Dec 16:** the @ysl630611 reply (thread 8 h old, 47K views, siblings not paying for care) reached 56 views in a day, our best reply. 30-day views jumped from 190 to 275. A big fresh thread with an emotional money topic is the sweet spot. Find those first.
 - **Dec 15:** replies to brand-new threads (@lucky.cat.ct, 1 h old) earned the author's like within hours; replies to 3-day-old threads with 400+ replies (@last_singingbowl) stayed at 3–6 views. Early beats big.
 - **Dec 9–14:** our 13 replies average about 8 views; best are @withclairelin (24) and @age.wellcare (15, plus a follow). Both were answers to a question posed to the community, and we asked something back.
 - **Nov 27–29:** brand-voice posts (Day 1–3) got 4–26 views; the personal founder voice gets more back-and-forth.

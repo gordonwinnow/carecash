@@ -151,14 +151,24 @@ describe("joining with an invite code", () => {
     expect(rowsOf(h.familyId, p.userId)).toBe(1);
   });
 
-  // Expected: a sole employer who opens a caretaker invite to their own family keeps the employer role
-  // (today the invite overwrites it and the household is left with no employer).
-  it.fails("a family's only employer using a caretaker invite is not demoted", async () => {
+  it("a family's only employer using a caretaker invite is not demoted, and the invite stays usable", async () => {
     const h = household();
     const code = await codeOf(h.admin, h.familyId, "caretaker");
     as(h.admin);
     await settle(joinFamily(code, form({ name: "Boss" })));
     expect(row(h.admin.memberId).role).toBe("admin");
+    const p = newcomer();
+    as(p);
+    await settle(joinFamily(code, form({ name: "Mei" })));
+    expect(rowsOf(h.familyId, p.userId)).toBe(1);
+  });
+
+  it("an active caretaker opening an employer invite keeps the caretaker role", async () => {
+    const h = household();
+    const code = await codeOf(h.admin, h.familyId, "admin");
+    as(h.caretaker);
+    await settle(joinFamily(code, form({ name: "Mei" })));
+    expect(row(h.caretaker.memberId).role).toBe("caretaker");
   });
 });
 

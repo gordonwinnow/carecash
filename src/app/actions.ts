@@ -94,9 +94,17 @@ export async function joinFamily(code: string, fd: FormData) {
     | undefined;
   if (!inv) redirect(`/join/${code}`);
   const name = text(fd, "name", 40) ?? user.name ?? "";
-  const existing = db.prepare("select id from member where family_id = ? and user_id = ?").get(inv.family_id, user.id) as
-    | { id: string }
+  const existing = db.prepare("select id, active from member where family_id = ? and user_id = ?").get(inv.family_id, user.id) as
+    | { id: string; active: number }
     | undefined;
+  // Already in this family (e.g. the employer opened the link meant for the caregiver): keep the role and
+  // leave the invite unused. Roles change only through changeRole, so the family never loses its employer here.
+  if (existing?.active) {
+    const jar = await cookies();
+    jar.set("fid", inv.family_id, COOKIE);
+    jar.delete("cc_join");
+    done("/home");
+  }
   db.transaction(() => {
     const mid = existing?.id ?? newId();
     if (existing) {

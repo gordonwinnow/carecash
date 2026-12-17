@@ -3,6 +3,7 @@ import { providers } from "@/lib/auth";
 import { getUser } from "@/lib/ctx";
 import { db } from "@/lib/db";
 import { whatsappEnabled } from "@/lib/whatsapp";
+import { safeNext as safeNextPath } from "@/lib/site";
 import { SignIn } from "./sign-in";
 
 /**
@@ -11,7 +12,7 @@ import { SignIn } from "./sign-in";
  */
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string; error?: string }> }) {
   const { next, mode, error } = await searchParams;
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
+  const safeNext = safeNextPath(next);
   if (await getUser()) redirect(safeNext);
   const code = safeNext.match(/^\/join\/([a-z0-9]+)$/)?.[1];
   const invite = code

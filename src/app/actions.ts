@@ -373,8 +373,10 @@ export async function updateExpense(expenseId: string, fd: FormData) {
   const note = text(fd, "note");
   // The old photo file is kept: the change history still points at it
   const photo = (await savePhoto(fd)) ?? e.photo;
-  // Employers may also change who paid
-  const payer = me.role === "admin" ? payerOf(fd, me).id : e.member_id;
+  // Employers may also change who paid, but only to an active member of this family; otherwise the payer stays
+  const picked = me.role === "admin" ? String(fd.get("payer") ?? "") : "";
+  const payer =
+    picked && db.prepare("select 1 from member where id = ? and family_id = ? and active = 1").get(picked, me.family_id) ? picked : e.member_id;
   const spentAt = movedDate(fd.get("date"), e.spent_at);
   const isCaretaker = (id: string) => !!db.prepare("select 1 from member where id = ? and role = 'caretaker'").get(id);
   await watchBalance(me.family_id, payer, () => {

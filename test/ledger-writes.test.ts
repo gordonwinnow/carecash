@@ -174,9 +174,7 @@ describe("editing an expense", () => {
     expect(expenseById(id)!.member_id).toBe(h.admin.memberId);
   });
 
-  // BUG: an employer who saves an edit without a "payer" field silently becomes the payer, so the caretaker's
-  // balance goes back up. Correct behaviour: keep the existing payer when none is sent.
-  it.fails("an employer edit without a payer field keeps the original payer", async () => {
+  it("an employer edit without a payer field keeps the original payer", async () => {
     const h = household();
     await handover(h, 1000);
     const id = await spend(h.caretaker, h.familyId, "300");
@@ -184,6 +182,46 @@ describe("editing an expense", () => {
     await edit(id, "310");
     expect(expenseById(id)!.member_id).toBe(h.caretaker.memberId);
     expect(left(h.familyId)).toBe(690);
+  });
+
+  it("an employer edit with a payer from another family or an unknown id keeps the original payer", async () => {
+    const h = household();
+    await handover(h, 1000);
+    const id = await spend(h.caretaker, h.familyId, "300");
+    const other = household("Other");
+    as(h.admin, h.familyId);
+    await edit(id, "310", { payer: other.caretaker.memberId });
+    expect(expenseById(id)!.member_id).toBe(h.caretaker.memberId);
+    await edit(id, "320", { payer: "no-such-member" });
+    expect(expenseById(id)!.member_id).toBe(h.caretaker.memberId);
+    expect(left(h.familyId)).toBe(680);
+  });
+
+  it("editing a removed caretaker's expense keeps her as the payer; only the amount difference moves the balance", async () => {
+    const h = household();
+    await handover(h, 1000);
+    const id = await spend(h.caretaker, h.familyId, "300");
+    db.prepare("update member set active = 0 where id = ?").run(h.caretaker.memberId);
+    as(h.admin, h.familyId);
+    // the form sends no payer, or the removed caretaker's own id (what the chips hold when she is not an option)
+    await edit(id, "350");
+    expect(expenseById(id)!.member_id).toBe(h.caretaker.memberId);
+    expect(left(h.familyId)).toBe(650);
+    await edit(id, "340", { payer: h.caretaker.memberId });
+    expect(expenseById(id)!.member_id).toBe(h.caretaker.memberId);
+    expect(left(h.familyId)).toBe(660);
+  });
+
+  it("an employer can still move an expense to another active caretaker", async () => {
+    const h = household();
+    await handover(h, 1000);
+    const second = member(h.familyId, "caretaker", "second caretaker");
+    const id = await spend(h.caretaker, h.familyId, "300");
+    as(h.admin, h.familyId);
+    await edit(id, "300", { payer: second.memberId });
+    expect(expenseById(id)!.member_id).toBe(second.memberId);
+    await edit(id, "300", { payer: h.admin.memberId });
+    expect(expenseById(id)!.member_id).toBe(h.admin.memberId);
   });
 
   it("a caretaker cannot edit someone else's expense and nothing changes", async () => {

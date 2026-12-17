@@ -24,7 +24,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
              and (m.role = 'admin' or (r.shared = 1 and (r.caretaker_id is null or r.caretaker_id = m.id)))`,
         )
         .get(name, user.id);
-  // Photos replaced or deleted stay visible in the change history to whoever may see that history
+  // Photos replaced or deleted stay visible in the change history to whoever may see that history.
+  // Matched on the history row's "photo" field (JSON escapes quotes inside values, so this is the field itself).
   const viaHistory =
     viaExpense || viaRecord
       ? null
@@ -34,7 +35,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
              where (a.before like @pat or a.after like @pat) and m.user_id = @user and m.active = 1
                and (m.role = 'admin' or a.entity in ('cash', 'expense') or a.subject_id = m.id)`,
           )
-          .get({ pat: `%"${name}"%`, user: user.id });
+          .get({ pat: `%"photo":"${name}"%`, user: user.id });
   // The family's e-invoice barcode screenshot: anyone in the family shows it at checkout
   const viaCarrier =
     viaExpense || viaRecord || viaHistory

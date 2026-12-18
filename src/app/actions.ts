@@ -10,6 +10,7 @@ import { CATEGORIES, KINDS, dayKey, movedDate, today } from "@/lib/format";
 import { seedDemo } from "@/lib/demo";
 import { logChange } from "@/lib/audit";
 import { deliver, watchBalance } from "@/lib/notify";
+import { pushEndpointAllowed } from "@/lib/push";
 import { normalizeCarrier } from "@/lib/carrier";
 import { ownerUserIds, updateFeedback } from "@/lib/feedback";
 
@@ -491,7 +492,7 @@ export async function addDevice(device: { kind: "web"; endpoint: string; keys: {
   if (!user) return;
   const lang = await getLang();
   const endpoint = device.kind === "web" ? device.endpoint : device.token;
-  if (device.kind === "web" ? !/^https:\/\//.test(endpoint) : !/^[0-9a-f]{32,200}$/i.test(endpoint)) throw new Error("Bad device");
+  if (device.kind === "web" ? !pushEndpointAllowed(endpoint) : !/^[0-9a-f]{32,200}$/i.test(endpoint)) throw new Error("Bad device");
   const keys = device.kind === "web" ? JSON.stringify({ p256dh: device.keys.p256dh, auth: device.keys.auth }) : null;
   db.prepare(
     `insert into push_sub (id, user_id, kind, endpoint, keys, lang, created_at) values (?, ?, ?, ?, ?, ?, ?)

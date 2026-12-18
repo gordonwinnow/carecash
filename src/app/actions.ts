@@ -16,7 +16,10 @@ import { ownerUserIds, updateFeedback } from "@/lib/feedback";
 const COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
 
 function amountOf(fd: FormData) {
-  const n = Math.round(Number(String(fd.get("amount") ?? "").replace(/[^\d.]/g, "")));
+  // Drop harmless decoration (spaces, thousands commas, "NT$", "$", "元"), then accept only plain digits with an optional decimal part.
+  // Anything else ("-50", "5e3", "1-2", "abc") is refused instead of having its digits picked out.
+  const raw = String(fd.get("amount") ?? "").replace(/NT\$|\$|元|,|\s/gi, "");
+  const n = /^\d+(\.\d+)?$/.test(raw) ? Math.round(Number(raw)) : NaN;
   if (!Number.isFinite(n) || n <= 0 || n > 10_000_000) throw new Error("Bad amount");
   return n;
 }
@@ -403,7 +406,7 @@ function recordFields(fd: FormData, familyId: string) {
   const caretaker = who
     ? ((db.prepare("select id from member where id = ? and family_id = ? and role = 'caretaker'").get(who, familyId) as { id: string } | undefined)?.id ?? null)
     : null;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("date"))) ? String(fd.get("date")) : new Date().toISOString().slice(0, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("date"))) ? String(fd.get("date")) : today();
   // A salary paid to a caretaker is always shown to her, since she confirms she received it
   const salaryFor = kind === "salary" && !!caretaker;
   // Salary: paid in cash (most families) or by bank transfer

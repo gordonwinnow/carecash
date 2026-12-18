@@ -80,12 +80,27 @@ describe("household balance: handovers in, expenses out", () => {
     expect(count("expense", "family_id = ?", h.familyId)).toBe(1);
   });
 
-  // BUG: amountOf() strips every character but digits and ".", so "-50" is saved as 50 (and "5e3" as 53) instead of refused.
-  // The amount field in the app strips everything but digits, so only a hand-made request can send it. Low impact.
-  it.fails("refuses a negative amount instead of saving it as positive", async () => {
+  it("refuses a negative amount instead of saving it as positive", async () => {
     const h = household();
     as(h.caretaker, h.familyId);
     await expect(addExpenseInstant(form({ amount: "-50", category: "food" }))).rejects.toThrow("Bad amount");
+  });
+
+  it("refuses malformed amounts and stores nothing", async () => {
+    const h = household();
+    as(h.caretaker, h.familyId);
+    for (const amount of ["5e3", "1-2", "--5", "abc", "1.2.3", "12abc"]) {
+      await expect(addExpenseInstant(form({ amount, category: "food" }))).rejects.toThrow("Bad amount");
+    }
+    expect(expenseIds(h.caretaker.memberId)).toHaveLength(0);
+  });
+
+  it("accepts commas, a currency mark and surrounding spaces", async () => {
+    const h = household();
+    as(h.caretaker, h.familyId);
+    for (const amount of ["1,200", "NT$300", " 50 "]) await addExpenseInstant(form({ amount, category: "food" }));
+    const rows = db.prepare("select amount from expense where member_id = ? order by amount").all(h.caretaker.memberId) as { amount: number }[];
+    expect(rows.map((r) => r.amount)).toEqual([50, 300, 1200]);
   });
 
   it("keeps counting cash and spending of a member who left", async () => {

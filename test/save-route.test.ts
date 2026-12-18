@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { householdBalance } from "@/lib/ctx";
 import { POST } from "@/app/api/save/route";
-import { fake, Redirect } from "./fake";
+import { fake } from "./fake";
 import { as, count, household } from "./seed";
 
 vi.mock("@/lib/auth", async () => (await import("./fake")).fakeAuth());
@@ -103,9 +103,8 @@ describe("/api/save: refuses what it should", () => {
     expect((await save(body, { origin: `https://${SITE}`, host: "internal:3000", "x-forwarded-host": SITE })).status).toBe(200);
   });
 
-  // BUG (minor): some browsers send `Origin: null` (privacy redirects, sandboxed frames, file:// pages).
-  // `new URL("null")` throws, so the route answers 500 instead of 403. Still refused, nothing saved.
-  it.fails("answers 403 (not 500) to Origin: null", async () => {
+  // Some browsers send `Origin: null` (privacy redirects, sandboxed frames, file:// pages): refused with 403, not a 500.
+  it("answers 403 (not 500) to Origin: null", async () => {
     const h = household();
     as(h.caretaker, h.familyId);
     const r = await save({ kind: "expense", cid: cid(), amount: "50", category: "food" }, { origin: "null", host: SITE });
@@ -118,12 +117,11 @@ describe("/api/save: refuses what it should", () => {
     expect((await save({ kind: "record", amount: "50" })).status).toBe(400);
   });
 
-  it("sends a signed-out request to sign in and saves nothing", async () => {
+  it("answers a signed-out request with 401 and saves nothing", async () => {
     const h = household();
     const before = count("expense");
-    const err = await save({ kind: "expense", cid: cid(), amount: "50", category: "food" }).catch((e) => e);
-    expect(err).toBeInstanceOf(Redirect);
-    expect((err as Redirect).to).toBe("/sign-in");
+    const r = await save({ kind: "expense", cid: cid(), amount: "50", category: "food" });
+    expect(r.status).toBe(401);
     expect(count("expense")).toBe(before);
     expect(householdBalance(h.familyId).spent).toBe(0);
   });

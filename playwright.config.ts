@@ -7,6 +7,11 @@ const BASE = `http://localhost:${PORT}`;
 // Workers re-import this file, so the values are cached in the environment to stay identical.
 process.env.E2E_AUTH_SECRET ||= randomBytes(32).toString("hex");
 const DATA_DIR = `${process.cwd()}/.e2e-data`;
+const OFFLINE = Object.fromEntries(
+  ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID", "WHATSAPP_DEV_LOG", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_ENDPOINT_URL_S3", "BUCKET_NAME",
+   "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "APNS_KEY_P8", "APNS_KEY_ID", "APNS_TEAM_ID", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET",
+   "APPLE_CLIENT_ID", "APPLE_CLIENT_SECRET", "APPLE_KEY_P8", "LINE_CLIENT_ID", "LINE_CLIENT_SECRET", "OWNER_EMAILS"].map((k) => [k, ""]),
+);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -27,6 +32,7 @@ export default defineConfig({
     url: BASE,
     timeout: 300_000,
     reuseExistingServer: false,
-    env: { DATA_DIR, BETTER_AUTH_SECRET: process.env.E2E_AUTH_SECRET, BETTER_AUTH_URL: BASE, SITE_URL: BASE, NODE_ENV: "production" },
+    // Outside services stay off even if a .env.local with real keys exists: Next never overrides a variable that is already set
+    env: { ...OFFLINE, DATA_DIR, BETTER_AUTH_SECRET: process.env.E2E_AUTH_SECRET, BETTER_AUTH_URL: BASE, SITE_URL: BASE, NODE_ENV: "production" },
   },
 });

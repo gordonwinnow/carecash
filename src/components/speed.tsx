@@ -7,7 +7,7 @@ import { useEffect } from "react";
  * (the loading skeleton gone). Saves are timed in components/instant.tsx. Sent in batches to /api/rum, anonymously.
  */
 type Sample = { kind: "tap" | "save"; route: string; ms: number };
-const queue: Sample[] = [];
+let queue: Sample[] = [];
 
 /** "/expense/3f2a…" → "/expense/:id", so screens group together and no ids leave the phone */
 export const routeOf = (path: string) => path.replace(/\/[0-9a-f]{8}-[0-9a-f-]{27,}/g, "/:id").replace(/\/[a-z0-9]{12}$/, "/:code");

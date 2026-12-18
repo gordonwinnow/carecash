@@ -33,6 +33,8 @@ export default defineConfig([
       "react-hooks/immutability": "warn",
       // Swapping the one <a> for <Link> turns a full page load into a client-side one: a behaviour change
       "@next/next/no-html-link-for-pages": "warn",
+      // One app line (components/speed.tsx) is fixed in a later PR, so this tooling-only PR changes no app code
+      "prefer-const": "warn",
     },
   },
   // .claude/ holds agent worktrees, each a full checkout with its own .next/

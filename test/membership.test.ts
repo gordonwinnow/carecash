@@ -237,6 +237,67 @@ describe("only an employer can change roles or remove members", () => {
   });
 });
 
+describe("removing a member expires the invites they created", () => {
+  /** Can a brand-new user still join with this code? Redirect back to the join page means no. */
+  const canJoin = async (code: string, familyId: string) => {
+    const p = newcomer();
+    as(p);
+    const to = await settle(joinFamily(code, form({ name: "New" })));
+    if (to === `/join/${code}`) expect(count("member", "user_id = ?", p.userId)).toBe(0);
+    return rowsOf(familyId, p.userId) === 1;
+  };
+
+  it("an unused invite from a removed employer no longer lets anyone join", async () => {
+    const h = household();
+    const boss2 = member(h.familyId, "admin");
+    const code = await codeOf(h.admin, h.familyId, "caretaker");
+    const before = count("member", "family_id = ?", h.familyId);
+    as(boss2, h.familyId);
+    await removeMember(h.admin.memberId);
+    expect(row(h.admin.memberId).active).toBe(0);
+    expect(await canJoin(code, h.familyId)).toBe(false);
+    expect(count("member", "family_id = ?", h.familyId)).toBe(before);
+  });
+
+  it("invites created by other members of the same household still work", async () => {
+    const h = household();
+    const boss2 = member(h.familyId, "admin");
+    const mine = await codeOf(h.admin, h.familyId, "caretaker");
+    const theirs = await codeOf(boss2, h.familyId, "caretaker");
+    as(boss2, h.familyId);
+    await removeMember(h.admin.memberId);
+    expect(await canJoin(mine, h.familyId)).toBe(false);
+    expect(await canJoin(theirs, h.familyId)).toBe(true);
+  });
+
+  it("the removed member's invites in a different household still work", async () => {
+    const a = household("A");
+    const b = household("B");
+    const boss2 = member(a.familyId, "admin");
+    // The same person is an employer in both households.
+    const inB = member(b.familyId, "admin");
+    db.prepare("update member set user_id = ? where id = ?").run(a.admin.userId, inB.memberId);
+    const codeA = await codeOf(a.admin, a.familyId, "caretaker");
+    const codeB = await codeOf({ userId: a.admin.userId, memberId: inB.memberId }, b.familyId, "caretaker");
+    as(boss2, a.familyId);
+    await removeMember(a.admin.memberId);
+    expect(await canJoin(codeA, a.familyId)).toBe(false);
+    expect(await canJoin(codeB, b.familyId)).toBe(true);
+    expect(row(inB.memberId).active).toBe(1);
+  });
+
+  it("removing a caretaker who created no invites changes nothing else", async () => {
+    const h = household();
+    const code = await codeOf(h.admin, h.familyId, "caretaker");
+    const before = db.prepare("select * from invite order by code").all();
+    as(h.admin, h.familyId);
+    await removeMember(h.caretaker.memberId);
+    expect(row(h.caretaker.memberId).active).toBe(0);
+    expect(db.prepare("select * from invite order by code").all()).toEqual(before);
+    expect(await canJoin(code, h.familyId)).toBe(true);
+  });
+});
+
 describe("one household cannot touch another", () => {
   it("an employer cannot remove or re-role a member of another family", async () => {
     const a = household("A");

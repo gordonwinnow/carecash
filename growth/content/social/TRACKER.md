@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Thu Dec 17, 23:28** (Taipei).
+Last checked: **Sat Dec 19, 03:05** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -22,8 +22,9 @@ Last checked: **Thu Dec 17, 23:28** (Taipei).
 ## Replies in other people's threads
 | When | Thread | Our reply | Views | Likes | Back-and-forth |
 |---|---|---|---:|---:|---|
+| Sat 19 Dec 03:02 | [@fx.0421 · 過年請 24 小時看護價格？](https://www.threads.com/@fx.0421/post/DhFt8MamcF7) | [2,800–3,000 a day, double over Lunar New Year; agree days, meals, settlement on LINE](https://www.threads.com/@carecash.me/post/DhGdSB4kp-S) | 0 | 0 | |
 | Thu 17 Dec 23:26 | [@abc.1236578's question to us](https://www.threads.com/@abc.1236578/post/DhA3bB9kz-W) | [Yes: employer buys, she cooks; ask what she doesn't eat; small float for top-ups](https://www.threads.com/@carecash.me/post/DhDf2wdIO7U) | 0 | 0 | |
-| Wed 16 Dec 22:22 | [@abc.1236578 · 請菲律賓幫傭，磨合期要注意什麼？](https://www.threads.com/@abc.1236578/post/Dg-bBmDkxhc) | [Boundaries are clear rules: one-page house rules, money rules from day one](https://www.threads.com/@carecash.me/post/DhAztvIoP2j) | 9 | 0 | They asked a follow-up (can we pick the groceries and let her cook?); answered Dec 17 |
+| Wed 16 Dec 22:22 | [@abc.1236578 · 請菲律賓幫傭，磨合期要注意什麼？](https://www.threads.com/@abc.1236578/post/Dg-bBmDkxhc) | [Boundaries are clear rules: one-page house rules, money rules from day one](https://www.threads.com/@carecash.me/post/DhAztvIoP2j) | 14 | 0 | They asked a follow-up (can we pick the groceries and let her cook?); answered Dec 17 |
 | Tue 15 Dec 20:39 | [@ysl630611 · 姊妹說沒錢請看護，醫藥費都我付](https://www.threads.com/@ysl630611/post/Dg9FWJrE74y) | [Use mother's own money first; log every advance, share it monthly](https://www.threads.com/@carecash.me/post/Dg-DFd-oFt0) | 56 | 0 | |
 | Tue 15 Dec 16:16 | [@xuanie.1001 · 請印尼幫傭帶小孩適合嗎？](https://www.threads.com/@xuanie.1001/post/DgprWuik4e3) | [Toddler and newborn: a quiet zone, fixed grocery money from day one](https://www.threads.com/@carecash.me/post/Dg9k-VGIHyT) | 11 | 0 | |
 | Tue 15 Dec 16:15 | [@lucky.cat.ct · 請了外勞，吃飯費怎麼付？](https://www.threads.com/@lucky.cat.ct/post/Dg4tKTrI1rN) | [Food money: eat together or a fixed weekly amount; confirm, keep receipts (mentions CareCash)](https://www.threads.com/@carecash.me/post/Dg9k6aaIIwr) | 7 | 1 | The author liked it |
@@ -47,6 +48,7 @@ Q1 一週給多少家用金？ · Q2 家鄉菜算家用金嗎？ · Q3 給錢要
 ## Account totals
 | Checked | Threads views (30 d) | Viewers | Interactions | Threads followers | IG followers | IG posts |
 |---|---:|---:|---:|---:|---:|---:|
+| Sat 19 Dec 03:05 | 318 | 218 | 12 | 1 | — | — |
 | Thu 17 Dec 23:28 | 300 | 202 | 11 | 1 | — | — |
 | Wed 16 Dec 22:25 | 275 | 182 | 10 | 1 | — | — |
 | Tue 15 Dec 20:40 | 190 | 114 | 9 | 1 | — | — |

@@ -9,6 +9,24 @@ export default async function Stats() {
   if (!isOwner(user)) redirect("/home");
   const m = metrics();
   const t = m.totals;
+  const bySrc = new Map<string, typeof m.funnelByRef>();
+  for (const r of m.funnelByRef) (bySrc.get(r.source) ?? bySrc.set(r.source, []).get(r.source)!).push(r);
+  const groups = [...bySrc.entries()]
+    .map(([source, rows]) => ({
+      source,
+      rows: [...rows].sort((a, b) => (a.week < b.week ? 1 : -1)),
+      total: rows.reduce(
+        (a, r) => ({
+          families: a.families + r.families,
+          caregiverJoined: a.caregiverJoined + r.caregiverJoined,
+          activated: a.activated + r.activated,
+          matured: a.matured + r.matured,
+          bothActive4w: r.bothActive4w === null ? a.bothActive4w : (a.bothActive4w ?? 0) + r.bothActive4w,
+        }),
+        { families: 0, caregiverJoined: 0, activated: 0, matured: 0, bothActive4w: null as number | null },
+      ),
+    }))
+    .sort((a, b) => b.total.families - a.total.families);
   const tiles = [
     { label: "註冊人數 Signups", value: t.signups, goal: m.goal.signups },
     { label: "每週活躍 Weekly active", value: t.weeklyActiveUsers, goal: m.goal.weeklyActiveUsers },
@@ -91,6 +109,38 @@ export default async function Stats() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="card">
+        <h2 className="mb-2 font-bold">Funnel by source (last 12 weeks)</h2>
+        {groups.length === 0 ? (
+          <p className="text-sm text-muted">No households yet.</p>
+        ) : (
+          <table className="w-full text-right text-sm tabular-nums">
+            <thead className="text-muted">
+              <tr>
+                <th className="text-left font-semibold">Week</th><th className="font-semibold">Families</th><th className="font-semibold">Caregiver joined</th>
+                <th className="font-semibold">Activated</th><th className="font-semibold">Matured</th><th className="font-semibold">Both active 4w</th>
+              </tr>
+            </thead>
+            {groups.map((g) => (
+              <tbody key={g.source}>
+                <tr className="border-t border-line"><th colSpan={6} className="max-w-60 truncate pt-2 text-left font-bold">{g.source}</th></tr>
+                {g.rows.map((r) => (
+                  <tr key={r.week} className="border-t border-line">
+                    <td className="py-1.5 text-left">{r.week}</td><td>{r.families}</td><td>{r.caregiverJoined}</td><td>{r.activated}</td><td>{r.matured}</td><td>{r.bothActive4w ?? "—"}</td>
+                  </tr>
+                ))}
+                <tr className="border-t border-line font-bold">
+                  <td className="py-1.5 text-left">Total</td><td>{g.total.families}</td><td>{g.total.caregiverJoined}</td><td>{g.total.activated}</td><td>{g.total.matured}</td><td>{g.total.bothActive4w ?? "—"}</td>
+                </tr>
+              </tbody>
+            ))}
+          </table>
+        )}
+        <p className="mt-2 text-xs text-muted">
+          Activated = caretakers logged 3 or more expenses within 7 days of the first caretaker joining. The newest week is provisional. Both active 4w counts only households at least 4 weeks old (matured).
+        </p>
       </div>
     </div>
   );

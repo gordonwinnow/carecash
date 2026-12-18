@@ -1,6 +1,16 @@
 export const whatsappConfigured = !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID);
-// Locally, codes are printed to the server log instead of sent. Never set WHATSAPP_DEV_LOG in production.
-const devFallback = process.env.NODE_ENV !== "production" || process.env.WHATSAPP_DEV_LOG === "1";
+/**
+ * Locally, codes are printed to the server log instead of sent: always under `next dev`, and under `next start`
+ * with WHATSAPP_DEV_LOG=1. That flag only works when the site's own address is localhost, so on a real server
+ * codes are always sent, never logged.
+ */
+const siteUrl = process.env.SITE_URL || process.env.BETTER_AUTH_URL || "";
+const localSite = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(siteUrl);
+const devLogFlag = process.env.WHATSAPP_DEV_LOG === "1";
+const devFallback = process.env.NODE_ENV !== "production" || (devLogFlag && localSite);
+if (devLogFlag && !devFallback && process.env.NEXT_PHASE !== "phase-production-build") {
+  console.error("WHATSAPP_DEV_LOG is ignored: the site address is not localhost. Remove it from this server's settings.");
+}
 export const whatsappEnabled = whatsappConfigured || devFallback;
 
 /** Sends a login code through an approved WhatsApp "Authentication" template. */

@@ -176,8 +176,14 @@ export async function removeMember(memberId: string) {
     | { name: string; role: string }
     | undefined;
   if (!m) return;
-  db.prepare("update member set active = 0 where id = ?").run(memberId);
-  logChange(me.family_id, me.id, "member", memberId, "remove", m, null);
+  db.transaction(() => {
+    db.prepare("update member set active = 0 where id = ?").run(memberId);
+    // Their unused invites for this household expire with them; invites in other households are untouched.
+    db.prepare("update invite set expires_at = ? where created_by = ? and family_id = ? and expires_at > ?").run(
+      Date.now(), memberId, me.family_id, Date.now(),
+    );
+    logChange(me.family_id, me.id, "member", memberId, "remove", m, null);
+  })();
   done();
 }
 

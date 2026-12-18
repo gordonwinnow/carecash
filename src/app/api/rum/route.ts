@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { limitedBody, sameSite } from "@/lib/body";
 
 /**
  * Timings from real phones (components/speed.tsx): how long a tap took to show the screen, and a save to be stored.
@@ -7,16 +8,26 @@ import { db } from "@/lib/db";
 const insert = db.prepare("insert into rum (at, kind, route, ms) values (?, ?, ?, ?)");
 let lastPrune = 0;
 
+function parseJson(raw: Uint8Array): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(raw));
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
-  const origin = req.headers.get("origin");
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  if (!origin || !host || new URL(origin).host !== host) return new Response("Forbidden", { status: 403 });
-  const body = (await req.json().catch(() => null)) as { kind?: unknown; route?: unknown; ms?: unknown }[] | null;
+  if (!sameSite(req)) return new Response("Forbidden", { status: 403 });
+  // At most 50 small timings are kept, so a body over 16 KB is not read at all
+  const raw = await limitedBody(req, 16 * 1024);
+  if (!raw) return new Response("Too large", { status: 413 });
+  const body = parseJson(raw) as { kind?: unknown; route?: unknown; ms?: unknown }[] | null;
   if (!Array.isArray(body)) return new Response("Bad request", { status: 400 });
   const now = Date.now();
   db.transaction(() => {
     for (const s of body.slice(0, 50)) {
       const ok =
+        !!s && typeof s === "object" &&
         (s.kind === "tap" || s.kind === "save") &&
         typeof s.route === "string" && /^\/[a-z0-9/:_-]{0,60}$/.test(s.route) &&
         typeof s.ms === "number" && s.ms >= 0 && s.ms < 60_000;

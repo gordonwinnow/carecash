@@ -6,3 +6,6 @@ node_modules
 next-env.d.ts
 mobile/node_modules
 .claude/worktrees/
+.e2e-data
+test-results
+playwright-report

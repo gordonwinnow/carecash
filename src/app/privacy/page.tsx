@@ -3,8 +3,8 @@ export const metadata = { title: "Privacy · CareCash" };
 /** Plain privacy policy, linked from the Google and LINE sign-in consent screens. */
 export default function Privacy() {
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-5 py-10 text-lg leading-relaxed">
-      <h1 className="text-3xl font-extrabold">CareCash Privacy Policy 隱私權政策</h1>
+    <main lang="en" className="mx-auto max-w-2xl space-y-5 px-5 py-10 text-lg leading-relaxed">
+      <h1 className="text-3xl font-extrabold">CareCash Privacy Policy <span lang="zh-Hant">隱私權政策</span></h1>
       <p className="text-muted">Last updated 24 November 2026</p>
 
       <h2 className="text-xl font-bold">What we store</h2>
@@ -28,7 +28,7 @@ export default function Privacy() {
       <p>Ask the family employer to remove you, or contact us to delete your account and everything in it.</p>
 
       <hr className="border-line" />
-      <p>
+      <p lang="zh-Hant">
         我們只儲存你登入用的名字、電子郵件或電話，以及你輸入的家庭、家用金、花費、收據照片和薪資醫療紀錄。資料只有同一個家庭的成員看得到；薪資與醫療紀錄預設只有雇主看得到。我們不販售、不分享資料，也沒有廣告。資料存放在 Fly.io 日本東京的伺服器。試用資料 3 天後自動刪除。如需刪除帳號，請聯絡我們。
       </p>
     </main>

@@ -10,6 +10,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: #ffffff;
   --color-good: var(--good);
@@ -69,7 +70,9 @@
 :root {
   --sunk: color-mix(in srgb, var(--ink) 5%, var(--card));
   --accent-soft: color-mix(in srgb, var(--accent) 13%, var(--card));
-  --accent-ink: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  /* Small white text on the accent (header pill): the plain accent is 3.8:1 with white, this is 5:1 */
+  --accent-strong: color-mix(in srgb, var(--accent) 85%, #000);
   --good-soft: color-mix(in srgb, var(--good) 14%, var(--card));
   --warn-soft: color-mix(in srgb, var(--warn) 16%, var(--card));
   --bad-soft: color-mix(in srgb, var(--bad) 13%, var(--card));
@@ -85,6 +88,12 @@
 .tone-health { --tone: #d0566b; }
 .tone-cash { --tone: var(--good); }
 .tone-accent { --tone: var(--accent); }
+
+/* A visible keyboard focus ring on links, buttons and summaries (fields have their own ring) */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
 
 html,
 body {

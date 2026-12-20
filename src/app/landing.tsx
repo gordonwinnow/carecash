@@ -14,23 +14,23 @@ export async function SiteHeader({ copy = LANDING["zh-TW"], picker = false }: { 
   const { user, me } = await getCtx();
   return (
     <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-      <Link href="/" className="flex shrink-0 items-center gap-2 font-extrabold">
+      <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2 font-extrabold">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><PurseIcon size={20} /></span>
         <span className="whitespace-nowrap text-lg">
-          CareCash <span className="font-semibold text-muted">家用金</span>
+          CareCash <span lang="zh-Hant" className="font-semibold text-muted">家用金</span>
         </span>
       </Link>
       <nav className="flex min-w-0 items-center gap-2 sm:gap-3">
         {picker && (
-          <div className="min-w-0 [&_select]:w-full [&_select]:max-w-36 [&_select]:px-3 [&_select]:py-1.5 [&_select]:text-sm">
+          <div className="min-w-0 [&_select]:w-full [&_select]:max-w-36 [&_select]:px-3 [&_select]:min-h-11 [&_select]:py-1.5 [&_select]:text-sm">
             <LanguagePicker compact />
           </div>
         )}
-        <Link href="/guide" className={`${picker ? "hidden sm:inline" : "whitespace-nowrap"} text-sm font-bold text-muted hover:text-ink`}>{copy.nav.guide}</Link>
+        <Link href="/guide" className={`${picker ? "hidden sm:inline-flex" : "inline-flex whitespace-nowrap"} min-h-11 items-center text-sm font-bold text-muted hover:text-ink`}>{copy.nav.guide}</Link>
         {user ? (
-          <Link href={me ? "/home" : "/start"} className="whitespace-nowrap rounded-full bg-accent px-4 py-2 text-sm font-bold text-white [box-shadow:var(--shadow)]">{copy.nav.openApp}</Link>
+          <Link href={me ? "/home" : "/start"} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent-strong px-4 text-sm font-bold text-white [box-shadow:var(--shadow)]">{copy.nav.openApp}</Link>
         ) : (
-          <Link href="/sign-in" className="whitespace-nowrap rounded-full bg-card px-4 py-2 text-sm font-bold [box-shadow:var(--shadow)]">{copy.nav.signIn}</Link>
+          <Link href="/sign-in" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-card px-4 text-sm font-bold [box-shadow:var(--shadow)]">{copy.nav.signIn}</Link>
         )}
       </nav>
     </header>
@@ -41,11 +41,11 @@ export function SiteFooter({ copy = LANDING["zh-TW"] }: { copy?: LandingCopy }) 
   return (
     <footer className="mx-auto max-w-5xl px-4 pb-10 pt-6 text-sm text-muted">
       <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-6">
-        <span>© {new Date().getFullYear()} CareCash 家用金</span>
-        <Link href="/guide" className="underline-offset-4 hover:underline">{copy.nav.guideFooter}</Link>
-        <Link href="/partners" className="underline-offset-4 hover:underline">{copy.nav.partners}</Link>
-        <Link href="/privacy" className="underline-offset-4 hover:underline">{copy.nav.privacy}</Link>
-        <a href="https://www.instagram.com/carecash.me/" className="underline-offset-4 hover:underline" rel="noopener" target="_blank">Instagram</a>
+        <span>© {new Date().getFullYear()} CareCash <span lang="zh-Hant">家用金</span></span>
+        <Link href="/guide" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.guideFooter}</Link>
+        <Link href="/partners" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.partners}</Link>
+        <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.privacy}</Link>
+        <a href="https://www.instagram.com/carecash.me/" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" rel="noopener" target="_blank">Instagram</a>
       </div>
     </footer>
   );
@@ -141,7 +141,7 @@ export function Landing({ lang, appHref }: { lang: Lang; appHref?: string }) {
           <div className="mt-6 space-y-3">
             {c.faq.items.map((f) => (
               <details key={f.q} className="card group">
-                <summary className="cursor-pointer list-none text-lg font-bold">{f.q}</summary>
+                <summary className="min-h-11 cursor-pointer list-none py-1 text-lg font-bold">{f.q}</summary>
                 <p className="mt-2 text-muted">{f.a}</p>
               </details>
             ))}

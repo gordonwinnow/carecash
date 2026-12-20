@@ -38,7 +38,7 @@ export function ShareArticle({ url, title }: { url: string; title: string }) {
     <section className="mt-12 space-y-3">
       <p className="text-lg font-bold">覺得有用？傳給一起照顧爸媽的家人</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <button type="button" onClick={share} className={`${base} col-span-2 bg-accent text-on-accent sm:col-span-1`}>
+        <button type="button" onClick={share} className={`${base} col-span-2 bg-accent-strong text-on-accent sm:col-span-1`}>
           <Share2 size={18} /> 分享
         </button>
         <a className={btn} href={`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener">

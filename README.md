@@ -40,7 +40,7 @@ Employers record salary, healthcare and other costs, with an optional photo. Eac
 
 ## Stack
 
-Next.js 16 + React 19, Tailwind 4, Better Auth, SQLite (better-sqlite3), one Fly.io machine in Tokyo (`nrt`), with a 1 GB volume at `/data` holding the database and photos. Photos are shrunk in the browser to ~1600px JPEG before upload. The machine sleeps when idle, so the first visit after a quiet spell takes a few seconds.
+Next.js 16 + React 19, Tailwind 4, Better Auth, SQLite (better-sqlite3), one Fly.io machine in Tokyo (`nrt`), with a 1 GB volume at `/data` holding the database and photos. Photos are shrunk in the browser to ~1600px JPEG before upload. One machine always stays running (`min_machines_running = 1` in `fly.toml`), so there is no cold start. `GET /api/version` shows what is live (Fly release/image/machine version, region, Next build id, process start time).
 
 ## Sign-in
 
@@ -82,7 +82,7 @@ Keep `--ha=false`: SQLite lives on one volume, so there must be one machine. Vol
 npm install
 ```
 
-Create `.env.local` with `BETTER_AUTH_URL=http://localhost:3101`, any `BETTER_AUTH_SECRET`, and `WHATSAPP_DEV_LOG=1`. With that flag, WhatsApp codes are printed in the server log instead of being sent. Never set it in production. Then:
+Create `.env.local` with `BETTER_AUTH_URL=http://localhost:3101`, any `BETTER_AUTH_SECRET`, and `WHATSAPP_DEV_LOG=1`. With that flag, WhatsApp codes are printed in the server log instead of being sent. Never set it in production. Then either `npm run dev` (port 3100, so use `BETTER_AUTH_URL=http://localhost:3100`) or the production build, which `.claude/launch.json` runs on port 3101:
 
 ```powershell
 npm run build; npx next start -p 3101

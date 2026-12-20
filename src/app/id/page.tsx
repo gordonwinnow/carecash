@@ -167,7 +167,7 @@ export default function IndonesianCaregivers() {
           <div className="mt-6 space-y-3">
             {FAQ.map((f) => (
               <details key={f.q} className="card group">
-                <summary className="cursor-pointer list-none text-lg font-bold">{f.q}</summary>
+                <summary className="min-h-11 cursor-pointer list-none py-1 text-lg font-bold">{f.q}</summary>
                 <p className="mt-2 text-muted">{f.a}</p>
               </details>
             ))}

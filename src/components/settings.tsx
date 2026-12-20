@@ -36,7 +36,7 @@ export function LanguagePicker({ compact }: { compact?: boolean }) {
         aria-label="Language"
       >
         {LANGS.map((l) => (
-          <option key={l.code} value={l.code}>
+          <option key={l.code} value={l.code} lang={l.code}>
             {l.label}
           </option>
         ))}

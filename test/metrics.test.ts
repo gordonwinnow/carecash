@@ -74,6 +74,19 @@ describe("funnelByRef", () => {
     for (const r of rows()) expect(r.activated).toBeLessThanOrEqual(r.caregiverJoined);
   });
 
+  it("uses one activated rule: the headline, the sources and the funnel agree", () => {
+    // one expense only: counted as activated before, not now
+    make({ source: "loose", created: "2026-12-01T10:00:00+08:00", caretakerJoined: "2026-12-01T11:00:00+08:00", expenses: ["2026-12-02T12:00:00+08:00"] });
+    const m = metrics(NOW);
+    expect(m.sources.find((s) => s.source === "loose")).toMatchObject({ households: 1, activated: 0 });
+    const sum = (k: "activated" | "caregiverJoined") => m.funnelByRef.reduce((a, r) => a + r[k], 0);
+    // every household in this file was created inside the funnel's 12 weeks
+    expect(m.totals.activatedHouseholds).toBe(sum("activated"));
+    expect(m.sources.reduce((a, s) => a + s.activated, 0)).toBe(sum("activated"));
+    expect(m.totals.householdsWithCaretaker).toBe(sum("caregiverJoined"));
+    expect(m.totals.activatedHouseholds).toBeLessThanOrEqual(m.totals.householdsWithCaretaker);
+  });
+
   it("leaves out demo families", () => {
     make({ source: "demo-ref", created: "2026-12-01T10:00:00+08:00", demo: true, caretakerJoined: "2026-12-01T11:00:00+08:00" });
     expect(rows().some((r) => r.source === "demo-ref")).toBe(false);

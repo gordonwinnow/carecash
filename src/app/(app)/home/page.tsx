@@ -298,7 +298,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
             </Link>
           )}
         </div>
-        {model === "errand" && <p className="text-balance px-1 text-base text-muted">{t("cashErrandLine")}</p>}
+        {model === "errand" && <p className="break-keep text-balance px-1 text-base text-muted">{t("cashErrandLine")}</p>}
       </section>
       {toConfirm.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("selfAdded", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>

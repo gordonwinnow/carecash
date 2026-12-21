@@ -25,14 +25,18 @@ export function cashModelOf(familyId: string): CashModel | "unsure" | null {
   return isCashModel(v) || v === "unsure" ? v : null;
 }
 
-/** What the caregivers have paid from their own pocket: their spending, minus the household cash they confirmed receiving. Never below 0. */
+/**
+ * What the caregivers have paid from their own pocket: for each, her spending minus the household cash she confirmed
+ * receiving, never below 0. Worked out one by one, so cash one caregiver still holds does not hide what another is owed.
+ */
 export function paidFirst(familyId: string) {
   const r = db
     .prepare(
-      `select
-        (select coalesce(sum(e.amount), 0) from expense e join member m on m.id = e.member_id where m.family_id = @fid and m.role = 'caretaker') -
-        (select coalesce(sum(c.amount), 0) from cash c join member m on m.id = c.caretaker_id where m.family_id = @fid and m.role = 'caretaker' and c.ack_at is not null) as owed`,
+      `select coalesce(sum(max(0,
+        (select coalesce(sum(amount), 0) from expense where member_id = m.id) -
+        (select coalesce(sum(amount), 0) from cash where caretaker_id = m.id and ack_at is not null))), 0) as owed
+       from member m where m.family_id = ? and m.role = 'caretaker'`,
     )
-    .get({ fid: familyId }) as { owed: number };
-  return Math.max(0, r.owed);
+    .get(familyId) as { owed: number };
+  return r.owed;
 }

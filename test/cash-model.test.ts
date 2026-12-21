@@ -108,6 +108,14 @@ describe("what the caregiver paid first", () => {
     expect(paidFirst(h.familyId)).toBe(0);
   });
 
+  it("is worked out per caregiver, so one's leftover cash does not hide what another paid", () => {
+    const h = household();
+    const second = member(h.familyId, "caretaker");
+    cash(h.caretaker, h.familyId, h.admin, 1000);
+    spend(second, h.familyId, 300);
+    expect(paidFirst(h.familyId)).toBe(300);
+  });
+
   it("never mixes in another household", () => {
     const a = household();
     const b = household();

@@ -23,6 +23,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     isAdmin && !me.demo &&
     !db.prepare("select 1 from member where family_id = ? and active = 1 and id != ?").get(me.family_id, me.id) &&
     !["cash", "expense", "record"].some((tbl) => db.prepare(`select 1 from ${tbl} where family_id = ? limit 1`).get(me.family_id));
+  const paysSalary = isAdmin && !!db.prepare("select 1 from record where family_id = ? and kind = 'salary' limit 1").get(me.family_id);
   const members = db
     .prepare("select id, name, role from member where family_id = ? and active = 1 order by role, created_at")
     .all(me.family_id) as { id: string; name: string; role: string }[];
@@ -93,7 +94,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         </div>
-        {isAdmin && (me.demo ? <p className="rounded-2xl bg-warn-soft p-4 text-base font-semibold">{t("demoNoInvite")}</p> : <InvitePanel auto={invite === "caretaker" || invite === "admin" ? invite : undefined} />)}
+        {isAdmin && (me.demo ? <p className="rounded-2xl bg-warn-soft p-4 text-base font-semibold">{t("demoNoInvite")}</p> : <InvitePanel auto={invite === "caretaker" || invite === "admin" ? invite : undefined} salary={paysSalary} />)}
         {lonely && (
           <div className="space-y-2 rounded-2xl bg-warn-soft p-4">
             <p className="text-base font-semibold">{t("wrongFamilyHint")}</p>

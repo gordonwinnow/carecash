@@ -66,11 +66,12 @@ describe("funnelByRef", () => {
     expect(row("2026-12-14", "(direct)")).toEqual({ week: "2026-12-14", source: "(direct)", families: 1, caregiverJoined: 1, activated: 1, matured: 0, bothActive4w: null });
   });
 
-  it("anchors activation on the first caretaker ever added, even if she left", () => {
+  it("still counts a caregiver who joined and left since, so activated is never above joined", () => {
     const fid = make({ source: "left", created: "2026-12-01T10:00:00+08:00", caretakerJoined: "2026-12-01T11:00:00+08:00",
       expenses: ["2026-12-02T12:00:00+08:00", "2026-12-03T12:00:00+08:00", "2026-12-04T12:00:00+08:00"] });
     db.prepare("update member set active = 0 where family_id = ? and role = 'caretaker'").run(fid);
-    expect(row("2026-11-30", "left")).toMatchObject({ families: 1, caregiverJoined: 0, activated: 1 });
+    expect(row("2026-11-30", "left")).toMatchObject({ families: 1, caregiverJoined: 1, activated: 1 });
+    for (const r of rows()) expect(r.activated).toBeLessThanOrEqual(r.caregiverJoined);
   });
 
   it("leaves out demo families", () => {

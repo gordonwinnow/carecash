@@ -64,12 +64,17 @@ describe("salary records", () => {
     expect(records(a.familyId)[0].caretaker_id).toBeNull();
   });
 
-  // BUG (minor): with no valid date in the form, recordFields() falls back to the UTC date
-  // (new Date().toISOString()), which is yesterday in Taiwan before 08:00. The form always sends a date,
-  // so only a hand-made request hits this; the rest of the app uses today() in Taiwan time.
-  it.fails("a record without a date is dated today in Taiwan time", async () => {
+  it("a record without a date is dated today in Taiwan time", async () => {
     const h = household();
     timeAt("2026-12-10T07:00:00+08:00");
+    as(h.admin, h.familyId);
+    await settle(addRecord(form({ kind: "health", amount: "800" })));
+    expect(records(h.familyId)[0].date).toBe("2026-12-10");
+  });
+
+  it("a record sent at 23:30 Taiwan time without a date gets that Taiwan date", async () => {
+    const h = household();
+    timeAt("2026-12-10T23:30:00+08:00");
     as(h.admin, h.familyId);
     await settle(addRecord(form({ kind: "health", amount: "800" })));
     expect(records(h.familyId)[0].date).toBe("2026-12-10");

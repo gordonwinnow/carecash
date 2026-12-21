@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { Barcode as BarcodeIcon, Bell, ClipboardCheck, Crown, FlaskConical, Globe, House, MessageSquareText, Palette, PenLine, Plus, ReceiptText, UserRound } from "lucide-react";
+import { Barcode as BarcodeIcon, Bell, ClipboardCheck, Crown, FlaskConical, Globe, HandCoins, House, MessageSquareText, Palette, PenLine, Plus, ReceiptText, UserRound } from "lucide-react";
 import { db } from "@/lib/db";
 import { getT, labsOn, requireCtx, signatureAck } from "@/lib/ctx";
 import { LabsSwitch } from "@/components/labs";
 import { AckModeSwitch } from "@/components/sign";
+import { CashModelCards } from "@/components/cash-model";
+import { cashModelOf } from "@/lib/cash-model";
 import { changeRole, deleteEmptyFamily, removeMember, renameMe, switchFamily } from "../../actions";
 import { ActionButton, PageTitle, Submit } from "@/components/ui";
 import { ColorPicker, LanguagePicker, SignOutButton } from "@/components/settings";
@@ -18,6 +20,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const t = await getT();
   const isAdmin = me.role === "admin";
   const labs = isAdmin && labsOn(me.family_id);
+  // Only families that were asked the first-run question; "unsure" works as a lump sum
+  const cashModel = isAdmin ? cashModelOf(me.family_id) : null;
   // Only this person, nothing recorded: offer to delete it (a caretaker who created a household by mistake)
   const lonely =
     isAdmin && !me.demo &&
@@ -112,6 +116,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </div>
         </form>
       </section>
+
+      {cashModel && (
+        <section className="card space-y-3">
+          <SettingHead icon={<HandCoins size={20} />}>{t("cashQuestion")}</SettingHead>
+          <CashModelCards t={t} current={cashModel === "unsure" ? "lump" : cashModel} />
+        </section>
+      )}
 
       {isAdmin && (
         <section className="card space-y-3">

@@ -15,8 +15,22 @@ const CARETAKER_LANGS: { code: Lang; label: string }[] = [
   { code: "zh-TW", label: "中文" },
 ];
 
-/** With `auto`, a link for that role is made as soon as the page opens (from the home screen's invite buttons). */
-export function InvitePanel({ auto }: { auto?: "admin" | "caretaker" }) {
+/**
+ * Added to the invite when the family records salary here. It goes where a language's message has "{salary}".
+ * Indonesian and Vietnamese get theirs once a native speaker has read the new wording.
+ */
+const SALARY_LINE: Partial<Record<Lang, string>> = { "zh-TW": "發薪水時你也可以在手機上確認。" };
+
+/** The message an employer sends a caregiver, in her language; the link is added after it. */
+export function caretakerInvite(lang: Lang, salary: boolean) {
+  return translate(lang, "inviteCaretakerMessage", { salary: (salary && SALARY_LINE[lang]) || "" });
+}
+
+/**
+ * With `auto`, a link for that role is made as soon as the page opens (from the home screen's invite buttons).
+ * `salary`: this family has recorded a salary.
+ */
+export function InvitePanel({ auto, salary = false }: { auto?: "admin" | "caretaker"; salary?: boolean }) {
   const t = useT();
   const [link, setLink] = useState<{ url: string; role: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -42,7 +56,7 @@ export function InvitePanel({ auto }: { auto?: "admin" | "caretaker" }) {
 
   // A caregiver gets the message in her language, and the link opens the app in it (?lang=, see src/proxy.ts)
   const url = link ? (link.role === "caretaker" ? `${link.url}?lang=${encodeURIComponent(ctLang)}` : link.url) : "";
-  const msg = link ? (link.role === "caretaker" ? `${translate(ctLang, "inviteCaretakerMessage")} ${url}` : `${t("inviteMessage")} ${url}`) : "";
+  const msg = link ? (link.role === "caretaker" ? `${caretakerInvite(ctLang, salary)} ${url}` : `${t("inviteMessage")} ${url}`) : "";
 
   return (
     <div id="invite" className="space-y-3">

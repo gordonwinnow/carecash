@@ -464,7 +464,7 @@ const zh: Dict = {
   sendWhatsApp: "用 WhatsApp 傳送",
   sendLine: "用 LINE 傳送",
   inviteMessage: "加入我們家的 CareCash 家用金：",
-  inviteCaretakerMessage: "你好！我們用 CareCash 家用金一起記家用金。打開這個連結，建立帳號就可以加入（30 秒）：",
+  inviteCaretakerMessage: "你好！我們家用 CareCash 一起記家用金：我給錢時你按「我收到了」，買東西拍收據，我們看到同一個餘額，你也有紀錄。{salary}打開連結建立帳號（30 秒、免費、可以用你的語言）：",
   inviteLangLabel: "看護看得懂哪種語言？",
   members: "家庭成員",
   remove: "移除",

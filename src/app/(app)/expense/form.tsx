@@ -27,7 +27,7 @@ export function ExpenseFields({ t, initial, payers }: { t: T; initial?: Initial;
           />
         </div>
       )}
-      {payers && payers.caretakers.length === 0 && <input type="hidden" name="payer" value={payers.me} />}
+      {payers && payers.caretakers.length === 0 && <input type="hidden" name="payer" value={payers.initial} />}
       <div>
         <div className="label">{t("category")}</div>
         <ChipGroup

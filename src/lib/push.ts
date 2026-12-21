@@ -14,6 +14,24 @@ const apnsReady = !!(env.APNS_KEY_P8 && env.APNS_KEY_ID && env.APNS_TEAM_ID);
 
 if (webPushReady) webpush.setVapidDetails(env.VAPID_SUBJECT || "https://carecash.me", env.VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
 
+/**
+ * A Web Push address must belong to a browser's own push service: Chrome, Edge (FCM or Windows), Firefox and Safari.
+ * Only those hosts get our pushes, on the default port.
+ */
+const PUSH_HOSTS = ["fcm.googleapis.com", "android.googleapis.com"];
+const PUSH_HOST_ENDINGS = [".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com"];
+export function pushEndpointAllowed(endpoint: string) {
+  let u: URL;
+  try {
+    u = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== "https:" || u.port || u.username || u.password) return false;
+  const host = u.hostname.toLowerCase();
+  return PUSH_HOSTS.includes(host) || PUSH_HOST_ENDINGS.some((end) => host.endsWith(end));
+}
+
 export type Sub = { id: string; kind: "web" | "apns"; endpoint: string; keys: string | null; lang: string };
 export type Message = { title: string; body: string; url: string };
 
@@ -26,7 +44,7 @@ function drop(id: string) {
 
 export async function send(sub: Sub, msg: Message) {
   try {
-    if (sub.kind === "web" && webPushReady) {
+    if (sub.kind === "web" && webPushReady && pushEndpointAllowed(sub.endpoint)) {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: JSON.parse(sub.keys ?? "{}") }, JSON.stringify(msg), { TTL: 24 * 3600 });
     } else if (sub.kind === "apns" && apnsReady) {
       const status = await sendApns(sub.endpoint, msg);

@@ -9,7 +9,8 @@ import { db } from "./db";
  * - household: a real family was created; `source` is the ?ref= / utm_source its first employer came with
  * - activated household: has a caretaker who joined and at least one expense
  * - funnelByRef: per (week a household was created, source) counts, for the last 12 weeks (Monday, Taiwan time).
- *   caregiverJoined: an active caretaker member exists. activated (stricter than `sources[].activated`, which is
+ *   caregiverJoined: a caretaker has joined at some point, even if she has left since, so activated is never above it.
+ *   activated (stricter than `sources[].activated`, which is
  *   caretaker + any expense): caretakers logged 3+ expenses within 7 days of the first caretaker ever added; households
  *   whose 7 days are not over yet read low, so the newest weeks are provisional. Weeks here are Taiwan Mondays, unlike
  *   the rolling `weeks` series. bothActive4w (roles pooled across members): among households at least 4 weeks old (matured), an employer and a
@@ -81,14 +82,6 @@ function funnelByRef(now: number): FunnelRow[] {
       )
       .all(firstWeek) as { id: string; at: number }[]).map((r) => [r.id, r.at]),
   );
-  const activeCaretaker = new Set(
-    (db
-      .prepare(
-        `select distinct m.family_id as id from member m join family f on f.id = m.family_id
-         where f.demo = 0 and f.created_at >= ? and m.role = 'caretaker' and m.active = 1`,
-      )
-      .all(firstWeek) as { id: string }[]).map((r) => r.id),
-  );
   const logged = new Map<string, number[]>();
   for (const r of db
     .prepare(
@@ -119,8 +112,8 @@ function funnelByRef(now: number): FunnelRow[] {
     const row = rows.get(key) ?? rows.set(key, { week, source: f.source, families: 0, caregiverJoined: 0, activated: 0, matured: 0, bothActive4w: null }).get(key)!;
     row.families++;
     const j = joined.get(f.id);
-    if (j !== undefined && activeCaretaker.has(f.id)) row.caregiverJoined++;
     if (j !== undefined) {
+      row.caregiverJoined++;
       if ((logged.get(f.id) ?? []).filter((t) => t >= j && t < j + WEEK).length >= 3) row.activated++;
     }
     if (now >= f.created_at + 4 * WEEK) {

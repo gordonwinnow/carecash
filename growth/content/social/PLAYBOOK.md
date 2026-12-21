@@ -16,22 +16,36 @@ Impressions only matter if they move the steps after them.
 | Leads | Insights → profile visits; each reply's "profile visits" | ~5 visits total across replies |
 | Signups | carecash.me `/stats` → signups by source `threads`, `threads-reply`, `threads-pin`, `threads-bio` | not yet read (do it in the weekly review) |
 
-## Current rules (v1, Dec 16), the daily round follows these
-1. **Reply first, post second.** Replies in big threads are our main distribution. Pick threads by audience fit (an employer or family asking about money), then by size and freshness. A thread under 24 hours old with replies still coming beats an older viral one.
-2. **Be early and substantive.** One concrete method, with numbers when we have them. No "great post". One question back at most.
-3. **Answer people who reply to us within the same round.** A reply to a reply counts for more than a new reply.
-4. **The link at most 1 reply in 3**, and only when it solves what they asked. Links in our own posts go in the first reply, not the post itself.
-5. **News hooks (跟進時事).** If NEWS.md has a live story our audience is talking about, prefer threads about it, with a practical angle (money, records, what to do this week). Stay neutral in worker-versus-employer debates: no sides, no blame, just the practical step.
-6. **Our own posts:** 2–3 a week at most, steady, ending with an open question. Pinned explainer stays.
-7. **Ratio:** about 70% elder care, 30% helper families (broker insight, Dec 15).
+## Current rules (v2, Dec 21), the daily round follows these
+**Why v2:** replies now bring reach (30-day views 124 → 371 from Dec 10 to Dec 20; best replies were 56 and 31 views), but **0 profile visits** on our best replies, followers stuck at **1**, and **0 signups** from any social ref (/stats, Dec 21: 3 signups in total, none since Dec 6, all direct). Reach isn't turning into follows, and nobody who visits finds anything fresh: our newest post of our own is from Nov 29.
+1. **Replies: keep 1–3 a day**, picked by the v1 rules: audience fit, a fresh big thread (under 12 h), an emotional money topic. Best so far: siblings not paying (@ysl630611), holiday caregiver rates (@fx.0421).
+2. **New: give a reason to click.** In about 1 reply in 3, end with a soft pointer to the profile instead of a link, e.g. 「幾種給錢方式的優缺點，我整理在主頁置頂」. Only when it fits; never in heated threads.
+3. **New: the profile must show fresh, on-topic posts.** 2–3 of our own posts a week in the founder's voice (open questions Q1–Q4 in PLAN.md, plus one news-hook post). Until the founder says own posts can go out directly, the daily round drafts them in "This week's post ideas" below and he posts or OKs them.
+4. **New: make the pinned post a resource, not an ad.** Proposal for the founder: re-pin a checklist post (the 3 ways to give household cash, with a one-line "which suits whom"), and keep the app link in its first reply.
+5. **Bio (founder to decide):** say who it's for and why follow, e.g. 「家裡請看護、幫傭的雇主｜分享家用金、伙食費、兄弟姊妹分攤的實際做法」.
+6. Unchanged from v1: answer people who reply to us first; the link at most 1 reply in 3; stay neutral and out of worker-versus-employer debates (we skipped 6 rally-week threads); about 70% elder care, 30% helper families.
 
-## Experiments (one or two at a time, judged in the weekly review)
+## Experiments
 | Since | Hypothesis | How we'll know | Status |
 |---|---|---|---|
-| Dec 16 | Replying within 12 h of a thread's start gets more views per reply than replying to older viral threads | Median views per reply, under-12h vs older, over 2 weeks | running |
-| Dec 16 | A news-hook reply (空窗期 proposal, Dec 20 rallies) gets more profile visits than an evergreen one | Profile visits per reply | running |
+| Dec 16 | Replying within 12 h of a thread's start gets more views than replying to older viral threads | Median views per reply | **Supported:** under-12h replies had a median of about 14 views (56, 31, 14, 11, 9); the older viral thread got 6. Now a rule. |
+| Dec 16 | A news-hook reply gets more profile visits | Profile visits per reply | **Not tested:** every 空窗期 thread this week was a rally debate, so we skipped them. Retry when the Labor Ministry's proposal comes out (mid-Jan). |
+| Dec 21 | A soft profile pointer in a reply gets profile visits (vs 0 now) | Profile visits per reply, with vs without the pointer | running |
+| Dec 21 | Fresh posts of our own (2–3 a week) turn visits into follows | Followers per week (baseline: 1 in total) | waiting on the founder's decision |
+
+## This week's post ideas (drafts for the founder; own posts don't go out automatically)
+**1. News hook: the 空窗期 (when a caregiver leaves)**
+> 這週看護空窗期上了新聞，勞動部說一個月內會提方案。
+> 不管最後怎麼改，換人的那一天有一件事一定要做：把家用金對清楚。
+> 她最後一天：剩多少錢、收據有幾張、有沒有她先墊的，三個人（你、她、仲介或家人）一起看一次，寫下來。
+> 下一位來的時候，從同一個數字開始交接。
+> 空窗那段時間，也可以打 1966 問喘息、短照，一年最多 52 天。
+> 你們家換看護的時候，錢是怎麼交接的？
+
+**2. Open question Q1 (amount),** from PLAN.md §3, ready as is.
 
 ## What we've learned (newest first)
+- **Week of Dec 14–20 (first weekly review, Dec 21):** 8 replies posted, 30-day views 190 → 371, viewers 114 → 264, interactions 9 → 13, followers 1 → 1, social signups 0. Fresh threads beat old viral ones. Replies give views but no profile visits (0 on the 56- and 31-view replies). Rally week: most 空窗期 threads were debates, so we skipped them. Meta's own Dec 2026 tips say replies make up nearly half of views and help people discover profiles ([Meta](https://about.fb.com/news/2026/12/how-to-make-your-posts-go-further-on-threads/)); follows are decided by skimming the bio and recent posts ([Buffer](https://buffer.com/resources/how-to-grow-on-threads/)).
 - **Dec 17:** @abc.1236578 (a new helper family) asked us a follow-up within a day, our second conversation after @withclairelin. Practical "first week" advice to someone who just decided to hire starts conversations.
 - **Dec 16:** the @ysl630611 reply (thread 8 h old, 47K views, siblings not paying for care) reached 56 views in a day, our best reply. 30-day views jumped from 190 to 275. A big fresh thread with an emotional money topic is the sweet spot. Find those first.
 - **Dec 15:** replies to brand-new threads (@lucky.cat.ct, 1 h old) earned the author's like within hours; replies to 3-day-old threads with 400+ replies (@last_singingbowl) stayed at 3–6 views. Early beats big.
@@ -48,4 +62,5 @@ Most of the numbers below come from marketing blogs and aren't confirmed by Meta
 - Founder-led beats brand-led, and too much promotion is the most common mistake. ([jon4growth](https://jon4growth.substack.com/p/every-startup-needs-founder-led-marketing))
 
 ## Change log
+- **Dec 21:** v2. Reach works, conversion doesn't. Added profile pointers, fresh posts of our own, a resource pin and a bio proposal; first weekly review done in the main session (the Sunday launcher run stopped before handing off).
 - **Dec 16:** v1 written; weekly review set up (Sundays); daily news check added to the reply round.

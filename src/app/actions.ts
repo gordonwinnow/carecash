@@ -15,11 +15,16 @@ import { ownerUserIds, updateFeedback } from "@/lib/feedback";
 
 const COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
 
+/**
+ * Drop harmless decoration (spaces, thousands commas, "NT$", "$", "元"), then accept only plain digits with an optional decimal part.
+ * Anything else ("-50", "5e3", "1-2", "abc", "") gives NaN, instead of having its digits picked out.
+ */
+function plainAmount(value: unknown) {
+  const raw = String(value ?? "").replace(/NT\$|\$|元|,|\s/gi, "");
+  return /^\d+(\.\d+)?$/.test(raw) ? Math.round(Number(raw)) : NaN;
+}
 function amountOf(fd: FormData) {
-  // Drop harmless decoration (spaces, thousands commas, "NT$", "$", "元"), then accept only plain digits with an optional decimal part.
-  // Anything else ("-50", "5e3", "1-2", "abc") is refused instead of having its digits picked out.
-  const raw = String(fd.get("amount") ?? "").replace(/NT\$|\$|元|,|\s/gi, "");
-  const n = /^\d+(\.\d+)?$/.test(raw) ? Math.round(Number(raw)) : NaN;
+  const n = plainAmount(fd.get("amount"));
   if (!Number.isFinite(n) || n <= 0 || n > 10_000_000) throw new Error("Bad amount");
   return n;
 }
@@ -603,9 +608,12 @@ export async function savePayslip(fd: FormData) {
   const month = String(fd.get("month") ?? "");
   const lang = String(fd.get("lang") ?? "");
   if (!who || !isMonth(month) || !isSlipLang(lang)) throw new Error("Bad slip");
+  // Optional fields: blank is 0; anything malformed or over 1,000,000 refuses the whole slip rather than storing a different number
   const num = (k: string) => {
-    const n = Math.round(Number(String(fd.get(k) ?? "").replace(/[^\d.]/g, "")) || 0);
-    return Math.min(Math.max(n, 0), 1_000_000);
+    if (!String(fd.get(k) ?? "").trim()) return 0;
+    const n = plainAmount(fd.get(k));
+    if (!Number.isFinite(n) || n > 1_000_000) throw new Error("Bad slip");
+    return n;
   };
   const slip: Slip = {
     base: num("base"),

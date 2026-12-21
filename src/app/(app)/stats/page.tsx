@@ -31,7 +31,7 @@ export default async function Stats() {
     { label: "註冊人數 Signups", value: t.signups, goal: m.goal.signups },
     { label: "每週活躍 Weekly active", value: t.weeklyActiveUsers, goal: m.goal.weeklyActiveUsers },
     { label: "家庭 Households", value: t.households },
-    { label: "已啟用 Activated", value: t.activatedHouseholds, hint: "有看護加入且有支出" },
+    { label: "已啟用 Activated", value: t.activatedHouseholds, hint: "看護加入後 7 天內記了 3 筆以上" },
   ];
   return (
     <div className="space-y-4">

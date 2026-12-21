@@ -298,7 +298,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
             </Link>
           )}
         </div>
-        {model === "errand" && <p className="px-1 text-base text-muted">{t("cashErrandLine")}</p>}
+        {model === "errand" && <p className="text-balance px-1 text-base text-muted">{t("cashErrandLine")}</p>}
       </section>
       {toConfirm.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("selfAdded", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>
@@ -341,9 +341,12 @@ function BalanceCard({ title, b, t }: { title?: string; b: ReturnType<typeof hou
   );
 }
 
-/** For an employer who does the buying: what the caregiver has paid from her own pocket leads; the balance is one quiet line. */
+/**
+ * For an employer who does the buying: what the caregiver has paid from her own pocket leads. The balance is one quiet
+ * word, only while there is cash left: below zero it mostly counts the employer's own purchases, which nobody owes.
+ */
 function PaidFirstCard({ owed, b, t }: { owed: number; b: ReturnType<typeof householdBalance>; t: T }) {
-  const n = (v: number) => `${v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en-US")}`;
+  const n = (v: number) => `$${v.toLocaleString("en-US")}`;
   return (
     <section className="pb-1 pl-0 pr-[18px] pt-1">
       <p className="flex items-baseline justify-between gap-3 leading-none">
@@ -354,7 +357,8 @@ function PaidFirstCard({ owed, b, t }: { owed: number; b: ReturnType<typeof hous
         </span>
       </p>
       <p className="tabular mt-2 text-right text-base font-semibold text-muted">
-        {t("remaining")} {n(b.left)} · {t("spentLine", { amount: n(b.week) })}
+        {b.left > 0 && <>{t("remaining")} {n(b.left)} · </>}
+        {t("spentLine", { amount: n(b.week) })}
       </p>
     </section>
   );

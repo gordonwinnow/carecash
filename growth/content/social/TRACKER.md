@@ -2,7 +2,7 @@
 
 Copy of the live tracker: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH (has the charts and filters).
 Any session that posts, schedules or replies updates **both**: a row in the artifact (`data/social/items`) and this file.
-Last checked: **Mon Dec 21, 20:40** (Taipei).
+Last checked: **Tue Dec 22, 20:42** (Taipei).
 
 ## Coming up and to do
 | When | Where | What |
@@ -12,18 +12,20 @@ Last checked: **Mon Dec 21, 20:40** (Taipei).
 ## Our posts
 | When | Where | Post | Status | Views | Likes | Replies |
 |---|---|---|---|---:|---:|---:|
-| Sun 29 Nov 21:00 | Threads | [Day 3: 兄弟姊妹一起分攤看護費](https://www.threads.com/@carecash.me/post/DgU4wilkRWQ) | live | 8 | 0 | 0 |
+| Sun 29 Nov 21:00 | Threads | [Day 3: 兄弟姊妹一起分攤看護費](https://www.threads.com/@carecash.me/post/DgU4wilkRWQ) | live | 9 | 0 | 0 |
 | Sat 28 Nov 12:30 | Threads | [Day 2: 讓她按一下「已收到」](https://www.threads.com/@carecash.me/post/DgRZqx_ksWC) | live | 26 | 0 | 0 |
 | Fri 27 Nov 21:30 | Threads | [Day 1: 最容易傷感情的不是照顧，是菜錢](https://www.threads.com/@carecash.me/post/DgPynMOD11F) | live | 7 | 0 | 0 |
 | Fri 27 Nov 21:20 | Instagram | [6-slide carousel: 第一次請外籍看護，最容易卡住的是家用金](https://www.instagram.com/carecash.me/p/DgPxXzEoEb4/) | live | — | 0 | 0 |
-| Fri 27 Nov 21:07 | Threads | [📌 CareCash 家用金是什麼？ (pinned explainer)](https://www.threads.com/@carecash.me/post/DgPwkcHIIi4) | pinned | 9 | 0 | 0 |
+| Fri 27 Nov 21:07 | Threads | [📌 CareCash 家用金是什麼？ (pinned explainer)](https://www.threads.com/@carecash.me/post/DgPwkcHIIi4) | pinned | 10 | 0 | 0 |
 | Fri 27 Nov 21:05 | Threads | [Personal intro: 我今年剛有小孩](https://www.threads.com/@carecash.me/post/DgPwfBIILx1) | live | 2 | 0 | 0 |
 
 ## Replies in other people's threads
 | When | Thread | Our reply | Views | Likes | Back-and-forth |
 |---|---|---|---:|---:|---|
-| Mon 21 Dec 20:40 | [@_peng_lin · 請家庭幫傭前，拜託先看完這篇](https://www.threads.com/@_peng_lin/post/Dg857_bk8bN) | [Keep salary, bonus and grocery money separate; asked who buys the groceries](https://www.threads.com/@carecash.me/post/DhNgBWWoExH) | 0 | 0 | |
-| Mon 21 Dec 20:39 | [@nextapplenews · 鄭家純：月嫂與外籍幫傭的價差](https://www.threads.com/@nextapplenews/post/DhMkgqbj4l2) | [Compare the full monthly total, including meals and grocery money (soft profile pointer)](https://www.threads.com/@carecash.me/post/DhNf8h1oEuR) | 8 | 0 | |
+| Tue 22 Dec 20:41 | [@af10302020 · 請外傭最卡的是哪一點？](https://www.threads.com/@af10302020/post/DhP_2-hk7kz) | [The first snag is small money questions; set the money rules in week one](https://www.threads.com/@carecash.me/post/DhQE55UoF3R) | 0 | 0 | |
+| Tue 22 Dec 20:38 | [@_peng_lin's answer to us](https://www.threads.com/@_peng_lin/post/DhN2dW8IMKm) | [Follow-up: explaining the groceries teaches her your standard; a small float for top-ups](https://www.threads.com/@carecash.me/post/DhQEjJ5oHkj) | 0 | 0 | |
+| Mon 21 Dec 20:40 | [@_peng_lin · 請家庭幫傭前，拜託先看完這篇](https://www.threads.com/@_peng_lin/post/Dg857_bk8bN) | [Keep salary, bonus and grocery money separate; asked who buys the groceries](https://www.threads.com/@carecash.me/post/DhNgBWWoExH) | 7 | 1 | The author liked it and answered (they buy the groceries themselves and explain the choices); answered Dec 22 |
+| Mon 21 Dec 20:39 | [@nextapplenews · 鄭家純：月嫂與外籍幫傭的價差](https://www.threads.com/@nextapplenews/post/DhMkgqbj4l2) | [Compare the full monthly total, including meals and grocery money (soft profile pointer)](https://www.threads.com/@carecash.me/post/DhNf8h1oEuR) | 90 | 0 | |
 | Sun 20 Dec 16:13 | [@onpai98 · 看護一萬四三姊弟平分 vs 輪班](https://www.threads.com/@onpai98/post/DhJeV-Akmcm) | [Put shifts and the caregiver fee in money; those who can't take shifts pay their share](https://www.threads.com/@carecash.me/post/DhKco2woDDd) | 9 | 0 | Their bio says the stories are fiction; replied for the readers |
 | Sat 19 Dec 03:02 | [@fx.0421 · 過年請 24 小時看護價格？](https://www.threads.com/@fx.0421/post/DhFt8MamcF7) | [2,800–3,000 a day, double over Lunar New Year; agree days, meals, settlement on LINE](https://www.threads.com/@carecash.me/post/DhGdSB4kp-S) | 32 | 1 | |
 | Thu 17 Dec 23:26 | [@abc.1236578's question to us](https://www.threads.com/@abc.1236578/post/DhA3bB9kz-W) | [Yes: employer buys, she cooks; ask what she doesn't eat; small float for top-ups](https://www.threads.com/@carecash.me/post/DhDf2wdIO7U) | 1 | 0 | |
@@ -51,6 +53,7 @@ Q1 一週給多少家用金？ · Q2 家鄉菜算家用金嗎？ · Q3 給錢要
 ## Account totals
 | Checked | Threads views (30 d) | Viewers | Interactions | Threads followers | IG followers | IG posts |
 |---|---:|---:|---:|---:|---:|---:|
+| Tue 22 Dec 20:42 | 522 | 395 | 15 | 1 | — | — |
 | Mon 21 Dec 20:40 | 409 | 283 | 13 | 1 | — | — |
 | Sun 20 Dec 16:15 | 371 | 264 | 13 | 1 | — | — |
 | Sat 19 Dec 03:05 | 318 | 218 | 12 | 1 | — | — |

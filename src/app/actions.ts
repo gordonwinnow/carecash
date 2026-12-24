@@ -13,6 +13,7 @@ import { deliver, watchBalance } from "@/lib/notify";
 import { pushEndpointAllowed } from "@/lib/push";
 import { normalizeCarrier } from "@/lib/carrier";
 import { ownerUserIds, updateFeedback } from "@/lib/feedback";
+import { cashModelOf, cashQuestionOn, isCashModel } from "@/lib/cash-model";
 
 const COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
 
@@ -66,14 +67,22 @@ export async function createFamily(fd: FormData) {
   const now = Date.now();
   const source = (await cookies()).get("cc_ref")?.value?.slice(0, 60) || null;
   db.transaction(() => {
-    db.prepare("insert into family (id, name, created_at, source) values (?, ?, ?, ?)").run(fid, name, now, source);
+    db.prepare("insert into family (id, name, created_at, source, cash_model) values (?, ?, ?, ?, ?)").run(fid, name, now, source, cashQuestionOn() ? "unsure" : null);
     db.prepare("insert into member (id, family_id, user_id, role, name, created_at) values (?, ?, ?, 'admin', ?, ?)").run(
       mid, fid, user.id, user.name || "Employer", now,
     );
     logChange(fid, mid, "member", mid, "create", null, { name: user.name || "Employer", role: "admin" });
   })();
   (await cookies()).set("fid", fid, COOKIE);
-  done("/home");
+  done(cashQuestionOn() ? "/start/cash" : "/home");
+}
+
+/** The employer's answer to 「家用金怎麼給？」, on the first run or later in Settings. Only families that were asked have one. */
+export async function chooseCashModel(fd: FormData) {
+  const { me } = await requireAdmin();
+  const model = fd.get("model");
+  if (isCashModel(model) && cashModelOf(me.family_id)) db.prepare("update family set cash_model = ? where id = ?").run(model, me.family_id);
+  done(fd.get("first") ? "/home" : undefined);
 }
 
 /** A household with nobody else in it and nothing recorded: what a caretaker gets by creating a family by mistake. */

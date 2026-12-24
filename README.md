@@ -36,11 +36,11 @@ Employers record salary, healthcare and other costs, with an optional photo. Eac
 
 **Settings:** 10 languages (繁體中文, English, Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย, 日本語, 한국어, Español, Français), light/dark/auto, and 6 main colors. All are stored per device.
 
-**Public site and growth:** logged-out visitors get a zh-TW landing page at `/` and a broker page at `/partners` (its contact buttons show once `CONTACT_EMAIL` / `CONTACT_LINE_URL` are set). A visit with `?ref=<code>` or `utm_source` is remembered for 90 days (`src/proxy.ts`) and saved as `family.source` when that person creates a family. Owners see signups, weekly active users and households by source at `/stats`; scripts use `METRICS_TOKEN=… node scripts/metrics.mjs` (falls back to `FEEDBACK_TOKEN`). The growth plan, broker playbook and weekly log are in `growth/`.
+**Public site and growth:** logged-out visitors get a zh-TW landing page at `/` and a broker page at `/partners` (its contact buttons show once `CONTACT_EMAIL` / `CONTACT_LINE_URL` are set). A visit with `?ref=<code>` or `utm_source` is remembered for 90 days (`src/proxy.ts`) and saved as `family.source` when that person creates a family. Owners see signups, weekly active users and households by source at `/stats`; scripts use `METRICS_TOKEN=… node scripts/metrics.mjs` (its own token; `FEEDBACK_TOKEN` does not work there). The growth plan, broker playbook and weekly log are in `growth/`.
 
 ## Stack
 
-Next.js 16 + React 19, Tailwind 4, Better Auth, SQLite (better-sqlite3), one Fly.io machine in Tokyo (`nrt`), with a 1 GB volume at `/data` holding the database and photos. Photos are shrunk in the browser to ~1600px JPEG before upload. The machine sleeps when idle, so the first visit after a quiet spell takes a few seconds.
+Next.js 16 + React 19, Tailwind 4, Better Auth, SQLite (better-sqlite3), one Fly.io machine in Tokyo (`nrt`), with a 1 GB volume at `/data` holding the database and photos. Photos are shrunk in the browser to ~1600px JPEG before upload. One machine always stays running (`min_machines_running = 1` in `fly.toml`), so there is no cold start. `GET /api/version` shows what is live (Fly release/image/machine version, region, Next build id, process start time).
 
 ## Sign-in
 
@@ -82,7 +82,7 @@ Keep `--ha=false`: SQLite lives on one volume, so there must be one machine. Vol
 npm install
 ```
 
-Create `.env.local` with `BETTER_AUTH_URL=http://localhost:3101`, any `BETTER_AUTH_SECRET`, and `WHATSAPP_DEV_LOG=1`. With that flag, WhatsApp codes are printed in the server log instead of being sent. Never set it in production. Then:
+Create `.env.local` with `BETTER_AUTH_URL=http://localhost:3101`, any `BETTER_AUTH_SECRET`, and `WHATSAPP_DEV_LOG=1`. With that flag, WhatsApp codes are printed in the server log instead of being sent; it only works while the site address is localhost. Never set it in production. Then either `npm run dev` (port 3100, so use `BETTER_AUTH_URL=http://localhost:3100`) or the production build, which `.claude/launch.json` runs on port 3101:
 
 ```powershell
 npm run build; npx next start -p 3101

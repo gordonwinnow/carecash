@@ -107,12 +107,42 @@ function addColumn(d: Database.Database, table: string, col: string, def: string
   if (!cols.some((c) => c.name === col)) d.exec(`alter table ${table} add column ${col} ${def}`);
 }
 
+/**
+ * Runs `fn` again while SQLite answers "busy", for up to 10 seconds. Two new connections switching the same
+ * new file to WAL get "busy" at once, without SQLite waiting out busy_timeout, so that step needs retrying.
+ */
+function retryBusy(fn: () => void) {
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    try {
+      return fn();
+    } catch (e) {
+      if (!String((e as { code?: unknown }).code).startsWith("SQLITE_BUSY") || Date.now() > deadline) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 + Math.random() * 60);
+    }
+  }
+}
+
 function open() {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   const d = new Database(path.join(DATA_DIR, "app.db"));
-  d.pragma("journal_mode = WAL");
-  d.pragma("busy_timeout = 5000");
-  d.pragma("foreign_keys = ON");
+  try {
+    // Wait for a lock instead of failing at once: set before anything else, so the WAL switch and the
+    // schema below wait their turn when another process opens the same file at the same moment.
+    d.pragma("busy_timeout = 5000");
+    retryBusy(() => d.pragma("journal_mode = WAL"));
+    d.pragma("foreign_keys = ON");
+    // One write transaction for the whole schema, taken up front: a second process waits, then finds
+    // every table and column already there (addColumn checks first) instead of adding them twice.
+    retryBusy(() => d.transaction(() => migrate(d)).immediate());
+    return d;
+  } catch (e) {
+    d.close();
+    throw e;
+  }
+}
+
+function migrate(d: Database.Database) {
   d.exec(SCHEMA);
   addColumn(d, "family", "demo", "integer not null default 0");
   // Who typed the cash row in: a master (caretaker must ack) or the caretaker herself (a master confirms).
@@ -155,6 +185,8 @@ function open() {
   addColumn(d, "family", "labs", "integer not null default 0");
   // How a caretaker confirms money she received: one tap (default) or a signature drawn on screen
   addColumn(d, "family", "ack_mode", "text not null default 'tap'");
+  // How the family gives household cash (lib/cash-model.ts); null: never asked
+  addColumn(d, "family", "cash_model", "text");
   addColumn(d, "cash", "ack_sig", "text");
   addColumn(d, "record", "ack_sig", "text");
   // A salary payment: cash or bank transfer (the photo field holds an optional transfer screenshot)
@@ -195,10 +227,31 @@ function open() {
   create index if not exists rum_at on rum(at);`);
   // Older demo data had sample notes on household cash that read like labels
   d.prepare("update cash set note = null where note in ('Next week', 'Groceries') and family_id in (select id from family where demo = 1)").run();
-  return d;
 }
 
 const g = globalThis as unknown as { __db?: Database.Database };
-export const db: Database.Database = (g.__db ??= open());
+
+/** The database, opened (and its schema brought up to date) on first use, then kept for the life of the process. */
+export function getDb(): Database.Database {
+  return (g.__db ??= open());
+}
+
+/**
+ * `db` opens the file on first use, not when this module is imported: `next build` imports it in many
+ * workers at once, and they used to race to create the same new app.db ("database is locked").
+ * It stands in for the real connection: every property and method is looked up on getDb().
+ * `instanceof Database` and `"prepare" in db` (how Better Auth spots a better-sqlite3 database) answer
+ * from the prototype, without opening anything.
+ */
+export const db: Database.Database = new Proxy(Object.create(Database.prototype) as Database.Database, {
+  get(_target, prop) {
+    const real = getDb();
+    const value = Reflect.get(real, prop, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+  set(_target, prop, value) {
+    return Reflect.set(getDb(), prop, value);
+  },
+});
 
 export const newId = () => crypto.randomUUID();

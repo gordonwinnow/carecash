@@ -7,7 +7,14 @@ import { db } from "./db";
  *
  * - signup: a real (non-guest) account was created
  * - household: a real family was created; `source` is the ?ref= / utm_source its first employer came with
- * - activated household: has a caretaker who joined and at least one expense
+ * - joined: a caretaker has joined at some point, even if she has left since
+ * - activated household: its caretakers logged 3+ expenses within 7 days of the first one joining. One rule for the
+ *   headline, the sources and the funnel, so activated is never above joined
+ * - funnelByRef: per (week a household was created, source) counts, for the last 12 weeks (Monday, Taiwan time; the
+ *   rolling `weeks` series differs). Households whose 7 days are not over yet read low, so the newest weeks are
+ *   provisional. bothActive4w (roles pooled across members): among households at least 4 weeks old (matured), an
+ *   employer and a caretaker each have an audit entry in every one of the 4 weeks after creation. Counts only, no ids
+ *   or names.
  * - weekly active user: did something in the app (any add, edit, confirm…) in the 7 days,
  *   or, for the current week only, opened it (sessions refresh at most once a day)
  */
@@ -41,21 +48,93 @@ function openedSince(from: number, real: Set<string>) {
   return rows.filter((r) => real.has(r.id) && new Date(r.updatedAt).getTime() >= from).map((r) => r.id);
 }
 
+const TAIPEI = 8 * 3600_000; // Taiwan has no daylight saving
+
+/** Monday 00:00 Taiwan time of the week containing `ms`, as epoch ms. */
+function weekStartTaipei(ms: number) {
+  const local = ms + TAIPEI;
+  const dayIdx = Math.floor(local / DAY); // days since Thursday 1970-01-01
+  const sinceMonday = (dayIdx + 3) % 7; // 1970-01-01 was a Thursday
+  return (dayIdx - sinceMonday) * DAY - TAIPEI;
+}
+
+export type FunnelRow = {
+  week: string;
+  source: string;
+  families: number;
+  caregiverJoined: number;
+  activated: number;
+  matured: number;
+  bothActive4w: number | null;
+};
+
+/** Every real household a caretaker has ever joined, and whether it was activated (see the top of this file). */
+function joinedHouseholds() {
+  const rows = db
+    .prepare(
+      `with first as (
+         select m.family_id as id, min(m.created_at) as at from member m join family f on f.id = m.family_id
+         where f.demo = 0 and m.role = 'caretaker' group by m.family_id)
+       select first.id, (select count(*) from expense e join member m on m.id = e.member_id
+         where e.family_id = first.id and m.role = 'caretaker' and e.created_at >= first.at and e.created_at < first.at + ?) as logged
+       from first`,
+    )
+    .all(WEEK) as { id: string; logged: number }[];
+  return new Map(rows.map((r) => [r.id, r.logged >= 3]));
+}
+
+/** Signup to caregiver joined to activated to still-active, per first-touch source and creation week (last 12 weeks). */
+function funnelByRef(now: number, joined: Map<string, boolean>): FunnelRow[] {
+  const firstWeek = weekStartTaipei(now) - 11 * WEEK;
+  const fams = db
+    .prepare(`select id, created_at, coalesce(source, '(direct)') as source from family where demo = 0 and created_at >= ?`)
+    .all(firstWeek) as { id: string; created_at: number; source: string }[];
+  const acts = new Map<string, { admin: number[]; caretaker: number[] }>();
+  for (const r of db
+    .prepare(
+      `select a.family_id as id, m.role as role, a.at as at from audit a
+       join member m on m.id = a.member_id join family f on f.id = a.family_id
+       where f.demo = 0 and f.created_at >= ? and a.at >= f.created_at`,
+    )
+    .all(firstWeek) as { id: string; role: "admin" | "caretaker"; at: number }[]) {
+    const a = acts.get(r.id) ?? acts.set(r.id, { admin: [], caretaker: [] }).get(r.id)!;
+    a[r.role].push(r.at);
+  }
+
+  const rows = new Map<string, FunnelRow>();
+  for (const f of fams) {
+    const wk = weekStartTaipei(f.created_at);
+    const week = new Date(wk + TAIPEI).toISOString().slice(0, 10);
+    const key = `${week}\u0000${f.source}`;
+    const row = rows.get(key) ?? rows.set(key, { week, source: f.source, families: 0, caregiverJoined: 0, activated: 0, matured: 0, bothActive4w: null }).get(key)!;
+    row.families++;
+    if (joined.has(f.id)) row.caregiverJoined++;
+    if (joined.get(f.id)) row.activated++;
+    if (now >= f.created_at + 4 * WEEK) {
+      row.matured++;
+      const a = acts.get(f.id);
+      const everyWeek = (ts: number[]) => [0, 1, 2, 3].every((k) => ts.some((t) => t >= f.created_at + k * WEEK && t < f.created_at + (k + 1) * WEEK));
+      if (a && everyWeek(a.admin) && everyWeek(a.caretaker)) row.bothActive4w = (row.bothActive4w ?? 0) + 1;
+    }
+  }
+  for (const r of rows.values()) if (r.matured > 0 && r.bothActive4w === null) r.bothActive4w = 0;
+  return [...rows.values()].sort((a, b) => (a.week === b.week ? a.source.localeCompare(b.source) : a.week < b.week ? 1 : -1));
+}
+
 export function metrics(now = Date.now()) {
   const users = realUsers();
   const real = new Set(users.map((u) => u.id));
   const families = db
     .prepare(
       `select f.id, f.created_at, coalesce(f.source, '(direct)') as source,
-        exists(select 1 from member m where m.family_id = f.id and m.role = 'caretaker' and m.active = 1) as has_caretaker,
-        exists(select 1 from expense e where e.family_id = f.id) as has_expense,
         exists(select 1 from expense e join member m on m.id = e.member_id where e.family_id = f.id and m.role = 'caretaker') as caretaker_logged,
         exists(select 1 from cash c where c.family_id = f.id) as has_cash,
         (select max(at) from audit a where a.family_id = f.id) as last_at
        from family f where f.demo = 0`,
     )
-    .all() as { id: string; created_at: number; source: string; has_caretaker: number; has_expense: number; caretaker_logged: number; has_cash: number; last_at: number | null }[];
+    .all() as { id: string; created_at: number; source: string; caretaker_logged: number; has_cash: number; last_at: number | null }[];
 
+  const joined = joinedHouseholds();
   const weekStart = now - WEEK;
   const activeNow = new Set([...actorsBetween(weekStart, now + 1), ...openedSince(weekStart, real)].filter((id) => real.has(id)));
 
@@ -74,7 +153,7 @@ export function metrics(now = Date.now()) {
   for (const f of families) {
     const s = bySource.get(f.source) ?? { households: 0, activated: 0, activeLast7d: 0 };
     s.households++;
-    if (f.has_caretaker && f.has_expense) s.activated++;
+    if (joined.get(f.id)) s.activated++;
     if (f.last_at && f.last_at >= weekStart) s.activeLast7d++;
     bySource.set(f.source, s);
   }
@@ -84,7 +163,7 @@ export function metrics(now = Date.now()) {
     { step: "Signed up (accounts)", count: users.length },
     { step: "Created a family", count: families.length },
     { step: "Gave household cash", count: families.filter((f) => f.has_cash).length },
-    { step: "Caregiver joined", count: families.filter((f) => f.has_caretaker).length },
+    { step: "Caregiver joined", count: joined.size },
     { step: "Caregiver logged an expense", count: families.filter((f) => f.caretaker_logged).length },
     { step: "Active in the last 7 days", count: families.filter((f) => f.last_at && f.last_at >= weekStart).length },
   ];
@@ -96,12 +175,13 @@ export function metrics(now = Date.now()) {
     totals: {
       signups: users.length,
       households: families.length,
-      householdsWithCaretaker: families.filter((f) => f.has_caretaker).length,
-      activatedHouseholds: families.filter((f) => f.has_caretaker && f.has_expense).length,
+      householdsWithCaretaker: joined.size,
+      activatedHouseholds: [...joined.values()].filter(Boolean).length,
       weeklyActiveUsers: activeNow.size,
       weeklyActiveHouseholds: families.filter((f) => f.last_at && f.last_at >= weekStart).length,
     },
     weeks,
+    funnelByRef: funnelByRef(now, joined),
     speed: speed(now),
     sources: [...bySource.entries()].map(([source, v]) => ({ source, ...v })).sort((a, b) => b.households - a.households),
   };

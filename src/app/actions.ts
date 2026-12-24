@@ -10,13 +10,23 @@ import { CATEGORIES, KINDS, dayKey, movedDate, today } from "@/lib/format";
 import { seedDemo } from "@/lib/demo";
 import { logChange } from "@/lib/audit";
 import { deliver, watchBalance } from "@/lib/notify";
+import { pushEndpointAllowed } from "@/lib/push";
 import { normalizeCarrier } from "@/lib/carrier";
 import { ownerUserIds, updateFeedback } from "@/lib/feedback";
+import { cashModelOf, cashQuestionOn, isCashModel } from "@/lib/cash-model";
 
 const COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
 
+/**
+ * Drop harmless decoration (spaces, thousands commas, "NT$", "$", "元"), then accept only plain digits with an optional decimal part.
+ * Anything else ("-50", "5e3", "1-2", "abc", "") gives NaN, instead of having its digits picked out.
+ */
+function plainAmount(value: unknown) {
+  const raw = String(value ?? "").replace(/NT\$|\$|元|,|\s/gi, "");
+  return /^\d+(\.\d+)?$/.test(raw) ? Math.round(Number(raw)) : NaN;
+}
 function amountOf(fd: FormData) {
-  const n = Math.round(Number(String(fd.get("amount") ?? "").replace(/[^\d.]/g, "")));
+  const n = plainAmount(fd.get("amount"));
   if (!Number.isFinite(n) || n <= 0 || n > 10_000_000) throw new Error("Bad amount");
   return n;
 }
@@ -57,14 +67,22 @@ export async function createFamily(fd: FormData) {
   const now = Date.now();
   const source = (await cookies()).get("cc_ref")?.value?.slice(0, 60) || null;
   db.transaction(() => {
-    db.prepare("insert into family (id, name, created_at, source) values (?, ?, ?, ?)").run(fid, name, now, source);
+    db.prepare("insert into family (id, name, created_at, source, cash_model) values (?, ?, ?, ?, ?)").run(fid, name, now, source, cashQuestionOn() ? "unsure" : null);
     db.prepare("insert into member (id, family_id, user_id, role, name, created_at) values (?, ?, ?, 'admin', ?, ?)").run(
       mid, fid, user.id, user.name || "Employer", now,
     );
     logChange(fid, mid, "member", mid, "create", null, { name: user.name || "Employer", role: "admin" });
   })();
   (await cookies()).set("fid", fid, COOKIE);
-  done("/home");
+  done(cashQuestionOn() ? "/start/cash" : "/home");
+}
+
+/** The employer's answer to 「家用金怎麼給？」, on the first run or later in Settings. Only families that were asked have one. */
+export async function chooseCashModel(fd: FormData) {
+  const { me } = await requireAdmin();
+  const model = fd.get("model");
+  if (isCashModel(model) && cashModelOf(me.family_id)) db.prepare("update family set cash_model = ? where id = ?").run(model, me.family_id);
+  done(fd.get("first") ? "/home" : undefined);
 }
 
 /** A household with nobody else in it and nothing recorded: what a caretaker gets by creating a family by mistake. */
@@ -94,9 +112,17 @@ export async function joinFamily(code: string, fd: FormData) {
     | undefined;
   if (!inv) redirect(`/join/${code}`);
   const name = text(fd, "name", 40) ?? user.name ?? "";
-  const existing = db.prepare("select id from member where family_id = ? and user_id = ?").get(inv.family_id, user.id) as
-    | { id: string }
+  const existing = db.prepare("select id, active from member where family_id = ? and user_id = ?").get(inv.family_id, user.id) as
+    | { id: string; active: number }
     | undefined;
+  // Already in this family (e.g. the employer opened the link meant for the caregiver): keep the role and
+  // leave the invite unused. Roles change only through changeRole, so the family never loses its employer here.
+  if (existing?.active) {
+    const jar = await cookies();
+    jar.set("fid", inv.family_id, COOKIE);
+    jar.delete("cc_join");
+    done("/home");
+  }
   db.transaction(() => {
     const mid = existing?.id ?? newId();
     if (existing) {
@@ -168,8 +194,14 @@ export async function removeMember(memberId: string) {
     | { name: string; role: string }
     | undefined;
   if (!m) return;
-  db.prepare("update member set active = 0 where id = ?").run(memberId);
-  logChange(me.family_id, me.id, "member", memberId, "remove", m, null);
+  db.transaction(() => {
+    db.prepare("update member set active = 0 where id = ?").run(memberId);
+    // Their unused invites for this household expire with them; invites in other households are untouched.
+    db.prepare("update invite set expires_at = ? where created_by = ? and family_id = ? and expires_at > ?").run(
+      Date.now(), memberId, me.family_id, Date.now(),
+    );
+    logChange(me.family_id, me.id, "member", memberId, "remove", m, null);
+  })();
   done();
 }
 
@@ -373,8 +405,10 @@ export async function updateExpense(expenseId: string, fd: FormData) {
   const note = text(fd, "note");
   // The old photo file is kept: the change history still points at it
   const photo = (await savePhoto(fd)) ?? e.photo;
-  // Employers may also change who paid
-  const payer = me.role === "admin" ? payerOf(fd, me).id : e.member_id;
+  // Employers may also change who paid, but only to an active member of this family; otherwise the payer stays
+  const picked = me.role === "admin" ? String(fd.get("payer") ?? "") : "";
+  const payer =
+    picked && db.prepare("select 1 from member where id = ? and family_id = ? and active = 1").get(picked, me.family_id) ? picked : e.member_id;
   const spentAt = movedDate(fd.get("date"), e.spent_at);
   const isCaretaker = (id: string) => !!db.prepare("select 1 from member where id = ? and role = 'caretaker'").get(id);
   await watchBalance(me.family_id, payer, () => {
@@ -403,7 +437,7 @@ function recordFields(fd: FormData, familyId: string) {
   const caretaker = who
     ? ((db.prepare("select id from member where id = ? and family_id = ? and role = 'caretaker'").get(who, familyId) as { id: string } | undefined)?.id ?? null)
     : null;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("date"))) ? String(fd.get("date")) : new Date().toISOString().slice(0, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("date"))) ? String(fd.get("date")) : today();
   // A salary paid to a caretaker is always shown to her, since she confirms she received it
   const salaryFor = kind === "salary" && !!caretaker;
   // Salary: paid in cash (most families) or by bank transfer
@@ -491,7 +525,7 @@ export async function addDevice(device: { kind: "web"; endpoint: string; keys: {
   if (!user) return;
   const lang = await getLang();
   const endpoint = device.kind === "web" ? device.endpoint : device.token;
-  if (device.kind === "web" ? !/^https:\/\//.test(endpoint) : !/^[0-9a-f]{32,200}$/i.test(endpoint)) throw new Error("Bad device");
+  if (device.kind === "web" ? !pushEndpointAllowed(endpoint) : !/^[0-9a-f]{32,200}$/i.test(endpoint)) throw new Error("Bad device");
   const keys = device.kind === "web" ? JSON.stringify({ p256dh: device.keys.p256dh, auth: device.keys.auth }) : null;
   db.prepare(
     `insert into push_sub (id, user_id, kind, endpoint, keys, lang, created_at) values (?, ?, ?, ?, ?, ?, ?)
@@ -598,9 +632,12 @@ export async function savePayslip(fd: FormData) {
   const month = String(fd.get("month") ?? "");
   const lang = String(fd.get("lang") ?? "");
   if (!who || !isMonth(month) || !isSlipLang(lang)) throw new Error("Bad slip");
+  // Optional fields: blank is 0; anything malformed or over 1,000,000 refuses the whole slip rather than storing a different number
   const num = (k: string) => {
-    const n = Math.round(Number(String(fd.get(k) ?? "").replace(/[^\d.]/g, "")) || 0);
-    return Math.min(Math.max(n, 0), 1_000_000);
+    if (!String(fd.get(k) ?? "").trim()) return 0;
+    const n = plainAmount(fd.get(k));
+    if (!Number.isFinite(n) || n > 1_000_000) throw new Error("Bad slip");
+    return n;
   };
   const slip: Slip = {
     base: num("base"),

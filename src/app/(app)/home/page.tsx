@@ -3,6 +3,7 @@ import { SaveStatus } from "@/components/instant";
 import { Banknote, Barcode as BarcodeIcon, Camera, Check, HandCoins, Hourglass, MessageCircle, Users, Wallet, HeartHandshake, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { getLang, getT, householdBalance, requireCtx, signatureAck, type Member } from "@/lib/ctx";
+import { cashModelOf, paidFirst } from "@/lib/cash-model";
 import { day, money, TZ } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { ackCash, ackRecord, confirmCash, deleteCash } from "../../actions";
@@ -231,6 +232,8 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
 
   // One balance for the household, whoever holds the cash, before or after a caretaker joined
   const b = householdBalance(me.family_id);
+  // How this family gives cash decides what the screen leads with; null and "unsure" keep the usual one
+  const model = cashModelOf(me.family_id);
   // Cash handed to a caretaker that she hasn't confirmed yet, per caretaker
   const waiting = db
     .prepare(
@@ -260,7 +263,7 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
       {/* A new family: inviting the caretaker is the first thing to do */}
       {inviteCard}
       <section className="space-y-3">
-        <BalanceCard b={b} t={t} />
+        {model === "self" ? <PaidFirstCard owed={paidFirst(me.family_id)} b={b} t={t} /> : <BalanceCard b={b} t={t} />}
         {/* Cash given but not yet confirmed by the caretaker: without this the home screen looks like nothing happened */}
         {waiting.map((w) => (
           <p key={w.name} className="flex items-center justify-end gap-1.5 pr-[18px] text-base font-semibold text-warn">
@@ -269,18 +272,33 @@ function EmployerHome({ me, t, lang }: { me: Member; t: T; lang: string }) {
         ))}
         {/* One row: add household cash wide; expense (and, with a caretaker, other costs) as short side buttons */}
         <div className={`grid gap-2 ${caretakers.length ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]"}`}>
-          <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
-            <Plus size={26} className="shrink-0" /> {t("giveCash")}
-          </Link>
-          <Link href="/expense/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
-            <Camera size={24} /> {t("expenseShort")}
-          </Link>
+          {/* An employer who does the buying records spending first; giving cash moves to the side */}
+          {model === "self" ? (
+            <>
+              <Link href="/expense/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
+                <Camera size={26} className="shrink-0" /> {t("addExpense")}
+              </Link>
+              <Link href="/cash/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+                <Banknote size={24} /> {t("giveCash")}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/cash/new" prefetch className="btn-primary min-h-20 px-4 text-xl leading-tight">
+                <Plus size={26} className="shrink-0" /> {t(model === "errand" ? "giveErrand" : "giveCash")}
+              </Link>
+              <Link href="/expense/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
+                <Camera size={24} /> {t("expenseShort")}
+              </Link>
+            </>
+          )}
           {caretakers.length > 0 && (
             <Link href="/more/new" prefetch className="btn-tint min-h-20 w-auto flex-col !gap-1 px-3 text-[15px] leading-tight">
               <Wallet size={24} /> {t("otherShort")}
             </Link>
           )}
         </div>
+        {model === "errand" && <p className="break-keep text-balance px-1 text-base text-muted">{t("cashErrandLine")}</p>}
       </section>
       {toConfirm.map((c) => (
         <PendingCard key={c.id} icon={<HandCoins size={20} />} title={t("selfAdded", { name: c.giver })} amount={money(c.amount, me.currency)} note={c.note} at={day(c.created_at, lang)}>
@@ -319,6 +337,29 @@ function BalanceCard({ title, b, t }: { title?: string; b: ReturnType<typeof hou
         </span>
       </p>
       <p className="tabular mt-2 text-right text-base font-semibold text-muted">{t("spentLine", { amount: n(b.week) })}</p>
+    </section>
+  );
+}
+
+/**
+ * For an employer who does the buying: what the caregiver has paid from her own pocket leads. The balance is one quiet
+ * word, only while there is cash left: below zero it mostly counts the employer's own purchases, which nobody owes.
+ */
+function PaidFirstCard({ owed, b, t }: { owed: number; b: ReturnType<typeof householdBalance>; t: T }) {
+  const n = (v: number) => `$${v.toLocaleString("en-US")}`;
+  return (
+    <section className="pb-1 pl-0 pr-[18px] pt-1">
+      <p className="flex items-baseline justify-between gap-3 leading-none">
+        <span className="text-lg font-semibold text-muted">{t("paidFirst")}</span>
+        <span className="tabular flex shrink-0 items-baseline gap-2">
+          <span className="text-lg font-bold text-muted">NTD</span>
+          <span className="text-[44px] font-extrabold tracking-tight">{n(owed)}</span>
+        </span>
+      </p>
+      <p className="tabular mt-2 text-right text-base font-semibold text-muted">
+        {b.left > 0 && <>{t("remaining")} {n(b.left)} · </>}
+        {t("spentLine", { amount: n(b.week) })}
+      </p>
     </section>
   );
 }

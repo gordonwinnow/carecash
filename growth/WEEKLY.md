@@ -14,6 +14,13 @@ Next for the scheduled sessions: persona backlog items (per-sibling totals, rece
 Every @carecash.me post, reply, scheduled post, draft and to-do, with links and view counts: https://claude.ai/artifact/StvoLTbZDXHXNLT6QggSRH
 Rows live in the artifact's store (`data/social/items`, account totals in `data/social/snapshots`). Any session that posts, schedules or replies adds or updates a row there with ArtifactData, and refreshes view counts when it checks the accounts.
 
+## Social (week of Dec 14–20, reviewed Dec 21)
+- **Funnel:** 30-day Threads views 190 → 371, viewers 114 → 264, interactions 9 → 13, followers 1 → 1. Signups from social: **0** (/stats: 3 signups in total, none since Dec 6, all direct).
+- **Diagnosis:** replies bring reach but no profile visits or follows, and the profile has no post of our own since Nov 29.
+- **Playbook v2** (growth/content/social/PLAYBOOK.md): soft profile pointers in 1 reply in 3; 2–3 posts of our own a week; a resource pin; a clearer bio.
+- **Founder to decide:** (1) may Claude post our own posts directly too, or keep them as drafts for you; (2) the bio change; (3) re-pin a checklist post. A draft 空窗期 post is in the playbook.
+- **Bug seen:** /stats funnel percentages are wrong (e.g. "Created a family 267%", "Caregiver joined 1100%").
+
 ## Laptop agent notes (Nov 27)
 - Dec 11 reply round (2 replies posted, see TRACKER.md). New question we don't answer yet: what a family with a baby does, and what it costs, during the months between applying for a 外籍幫傭 and the helper arriving (@halftime.journey2026, 3.9K views).
 - Dec 10 reply round (2 replies posted, see TRACKER.md). New question we don't answer yet: what a 家庭幫傭 (not a 看護) costs a month and how long the application takes, for a family with a newborn; brokers answer by ad only (@ppee__ii, 2.4K views). Our costs article covers 看護 only.

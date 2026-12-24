@@ -3,9 +3,9 @@
 **Approved:** Gordon's standing approval for prepared CareCash Threads sets ("for carecash, yes you can auto post them", review doc, Dec 24, comment 4e7f1ac6). The texts are the 4 in `HQ/projects/carecash/drafts/threads-bio-pin-own-posts.md`, unchanged.
 **Threads only.** No images, no links, no app pitch, no Instagram carousel.
 
-## Before scheduling
-- Open Threads › Drafts › Scheduled. **If any of these 4 texts is already scheduled** (Gordon may have done it himself), skip that one. Never schedule a text twice.
-- Post the texts exactly as written. Change nothing, add no hashtags or links.
+## Already scheduled: schedule nothing
+- All four were scheduled word for word on Thu Dec 24, in Threads' own scheduler, at Gordon's request (Drafts › Scheduled). **Nobody schedules or posts them again.** A second copy would go out in public.
+- Laptop task 18 only checks, once before Dec 29, that the four are still there with these dates. If one is missing, it changes nothing and tells the CareCash Head.
 
 ## Threads: 4 posts
 
@@ -29,5 +29,5 @@
 
 ## Replies and stopping
 - Comments on these posts are answered by the normal reply round (task 17) and its limits.
-- **Stop:** if Gordon says "stop our posts", delete whatever isn't out yet. A complaint, a report or a hostile pile-on pauses the rest; tell the CareCash Head the same day.
+- **Stop:** if Gordon says "stop our posts", delete whatever in Threads › Drafts › Scheduled hasn't gone out yet. A complaint, a report or a hostile pile-on pauses the rest; tell the CareCash Head the same day.
 - **Result check** (GTM, Jan 17, 7 days after the 4th): median views per post and new followers. Under 10 median views and no new follower = stop; otherwise GTM proposes the next 4.

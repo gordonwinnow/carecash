@@ -152,18 +152,24 @@ It loses up to ~24 h of changes, so prefer (b) when the bucket is healthy.
 
 ## Drill results
 
-**Pending: needs a local Litestream install (CEO decision).** As of 2026-12-17 no restore drill has been run, so
-none of the restore paths above has been tested end to end yet.
+**Drill A passed, 2026-12-24** (Mac mini "Uni", Litestream v0.3.13 darwin-arm64, the server's version, downloaded from
+the GitHub release on the CEO's yes; main at aef8ed2 plus this branch). `scripts/restore-drill.sh` with a file replica
+in a temp folder and a throwaway database; the real bucket was never touched. Paths (b), (c) and (d) above are still
+undrilled.
 
-- Litestream is not in homebrew-core. The only Homebrew source is the author's tap (`benbjohnson/litestream`);
-  its current formula is 0.5.21 (a different replica format from production's 0.3.13), and Homebrew needs
-  `brew trust` before it loads the tap. Whether to do that is the CEO's call.
-- **Drill A (pending):** empty volume and a local file replica, start the way `start.sh` does, sign up a test user
-  and add an expense, wait for a sync, wipe the volume, start again, check both came back, and time it.
-  `scripts/restore-drill.sh` does this (untested).
-- **Drill B (pending):** with PR #48's lazy database open, an empty volume and an empty replica: does
-  `litestream replicate -exec "next start"` pick up `app.db` once the first request creates it? The answer and
-  log lines go here.
+- **Drill A (passed):** empty volume and empty replica, started the way `start.sh` does; signed up a test user and
+  saved an expense through `/api/save`; waited 5 s, stopped; started again on a new, empty volume. Result:
+  `before: users=1 expenses=1` → `after: users=1 expenses=1`, "PASS". Restore step 40 ms; the app answered 293 ms
+  after the restore began (a ~400 KB database, so this says nothing about a large one).
+  The replica held one generation: one snapshot and one WAL segment (`generations/<id>/snapshots/00000000.snapshot.lz4`,
+  `wal/00000000_00000000.wal.lz4`). Log: `restoring snapshot` → `restoring wal files` → `applied wal` → `renaming database
+  from temporary location`, then `replicate` started on the restored file.
+- **Drill B (answered by the same run):** with the lazy database open (#48, merged), an empty volume and an empty
+  replica: Litestream logs `initialized db` before the file exists, and when the app's first request creates it,
+  the first sync writes `sync: new generation … reason="no generation exists"` and a snapshot within about 1 s. So a
+  brand-new volume is backed up without a restart.
+- The script now starts the second run on a new empty folder instead of deleting the first, so the drill deletes
+  nothing. Homebrew's formula is 0.5.21 (a different replica format); use the 0.3.13 release binary for drills.
 - Seen while preparing (2026-12-17, main at 496c55a): `npm run build` with `DATA_DIR` set to a new empty folder
   failed once with `SQLITE_BUSY` at `journal_mode = WAL` ("Failed to collect page data for /api/feedback"), then
   passed on retry. That is the build-time race PR #48 fixes; it does not affect a running server.

@@ -1,11 +1,11 @@
 #!/bin/sh
-# UNTESTED: written before Litestream could be installed locally (see docs/RUNBOOK-restore.md, "Drill results").
+# Passed on 2026-12-24 with Litestream v0.3.13, the server's version (docs/RUNBOOK-restore.md, "Drill results").
 #
 # Restore drill, run on a laptop: proves a wiped volume comes back from the Litestream backup.
 # Uses a FILE replica in a temp folder, never the real bucket, and a throwaway database. No secrets needed.
 #
 #   npm ci && DATA_DIR=$(mktemp -d) npm run build      # once (a throwaway DATA_DIR keeps the build's db out of the drill)
-#   sh scripts/restore-drill.sh                       # needs litestream, sqlite3, curl; .env.local with BETTER_AUTH_SECRET
+#   sh scripts/restore-drill.sh                       # needs litestream 0.3.x, sqlite3, curl; .env.local with BETTER_AUTH_SECRET
 #
 # It follows start.sh: restore when the volume is empty, then `litestream replicate -exec "next start"`.
 # Steps: start on an empty volume -> sign up a test user and add an expense through the app -> wait for the
@@ -83,8 +83,10 @@ sleep 5
 stop
 echo "  replica: $(find "$REPLICA" -type f | wc -l | tr -d ' ') files"
 
-echo "4. Wipe the volume and start again (restore runs)"
-rm -rf "$VOL"; mkdir -p "$VOL"
+echo "4. Start again on a new, empty volume (restore runs)"
+# A fresh folder stands in for the wiped volume, so the drill deletes nothing
+VOL="$WORK/volume-restored"; mkdir -p "$VOL"
+sed "s|path: $WORK/volume/app.db|path: $VOL/app.db|" "$CFG" > "$CFG.2" && CFG="$CFG.2"
 start
 USERS=$(q "select count(*) from user where email = '$EMAIL'")
 EXPENSES=$(q "select count(*) from expense where note = 'drill-expense' and amount = 4321")

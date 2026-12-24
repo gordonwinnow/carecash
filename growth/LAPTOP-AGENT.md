@@ -75,10 +75,11 @@ Don't join or post without the founder's OK.
 - `growth/content/social/2027-02-remote-parents/`: IG Thu Feb 18; Threads Feb 16, 17, 20
 - Before scheduling each, check that its article URL opens.
 
-### 18. Dec 29–Jan 10: own question posts (CC-10 step 3; standing approval, Dec 24)
+### 18. Dec 29–Jan 10: own question posts (CC-10 step 3). Already scheduled: check only, schedule nothing
 - File: `growth/content/social/2026-12-own-questions/POSTS.md` (4 Threads posts, no images or links).
-- Schedule in Threads' own scheduler: Tue Dec 29, Sun Jan 3, Tue Jan 5, Sun Jan 10, all 20:30 Taipei.
-- First check Drafts › Scheduled and skip any text that's already scheduled. Post the texts exactly as written.
+- **Already scheduled** on Thu Dec 24 in Threads' own scheduler (Tue Dec 29, Sun Jan 3, Tue Jan 5, Sun Jan 10, all 20:30 Taipei). **Do not schedule, post or repost any of them.**
+- Once, before Dec 29: open Drafts › Scheduled and check that all four are there with those dates. If one is missing or its date is wrong, change nothing: tell the CareCash Head.
+- If the founder says "stop our posts", delete whatever in Drafts › Scheduled hasn't gone out yet.
 
 ### 17. Threads reply round (standing, 2× a week: Tue and Fri evenings)
 The founder wants replies in other people's threads to keep going, not just the Nov 27 batch.

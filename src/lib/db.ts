@@ -185,6 +185,8 @@ function migrate(d: Database.Database) {
   addColumn(d, "family", "labs", "integer not null default 0");
   // How a caretaker confirms money she received: one tap (default) or a signature drawn on screen
   addColumn(d, "family", "ack_mode", "text not null default 'tap'");
+  // How the family gives household cash (lib/cash-model.ts); null: never asked
+  addColumn(d, "family", "cash_model", "text");
   addColumn(d, "cash", "ack_sig", "text");
   addColumn(d, "record", "ack_sig", "text");
   // A salary payment: cash or bank transfer (the photo field holds an optional transfer screenshot)

@@ -1,0 +1,54 @@
+name: Checks
+
+# Types, lint, unit tests, build and the browser smoke test on every pull request, and again after
+# each merge to main. Read-only: no secrets are used, and nothing is deployed (deploy.yml does that).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types, lint, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # matches the Dockerfile
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build, with a throwaway secret (never a real one)
+        run: |
+          secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$secret"
+          BETTER_AUTH_SECRET="$secret" npm run build
+        env:
+          BETTER_AUTH_URL: http://localhost:3000
+          DATA_DIR: ${{ runner.temp }}/data
+
+  smoke:
+    name: Browser smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # playwright.config.ts builds and starts the app on a fresh database with a generated secret,
+      # using the Chrome already installed on the runner
+      - run: npm run test:e2e

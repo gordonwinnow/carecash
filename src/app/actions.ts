@@ -6,7 +6,7 @@ import { db, newId } from "@/lib/db";
 import { savePhoto } from "@/lib/photos";
 import { getLang, getUser, isOwner, requireAdmin, requireCtx, requireLabs, membershipsOf } from "@/lib/ctx";
 import { isDay, isItemKey, isMonth, isSlipLang, slipTotals, type Slip } from "@/lib/labs";
-import { CATEGORIES, KINDS, dayKey, movedDate, today } from "@/lib/format";
+import { CATEGORIES, KINDS, dayKey, isRealDay, movedDate, today } from "@/lib/format";
 import { seedDemo } from "@/lib/demo";
 import { logChange } from "@/lib/audit";
 import { deliver, watchBalance } from "@/lib/notify";
@@ -437,7 +437,7 @@ function recordFields(fd: FormData, familyId: string) {
   const caretaker = who
     ? ((db.prepare("select id from member where id = ? and family_id = ? and role = 'caretaker'").get(who, familyId) as { id: string } | undefined)?.id ?? null)
     : null;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("date"))) ? String(fd.get("date")) : today();
+  const date = isRealDay(fd.get("date")) ? String(fd.get("date")) : today();
   // A salary paid to a caretaker is always shown to her, since she confirms she received it
   const salaryFor = kind === "salary" && !!caretaker;
   // Salary: paid in cash (most families) or by bank transfer

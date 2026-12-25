@@ -4,16 +4,44 @@ import { today } from "./format";
 
 const DAY = 24 * 3600 * 1000;
 
-/** Removes demo families older than 3 days, with everything in them. */
-function cleanup() {
-  const old = db.prepare("select id from family where demo = 1 and created_at < ?").all(Date.now() - 3 * DAY) as { id: string }[];
+/** Demo households are deleted once they are this old (the privacy page promises 3 days). */
+export const DEMO_MAX_AGE = 3 * DAY;
+
+/**
+ * Deletes demo households (family.demo = 1) older than DEMO_MAX_AGE, with every row in them. Real households
+ * (demo = 0) are never selected. Returns how many were deleted. Runs when a demo starts and from the hourly timer.
+ */
+export function cleanupDemo(now = Date.now()): number {
+  const old = db.prepare("select id from family where demo = 1 and created_at < ?").all(now - DEMO_MAX_AGE) as { id: string }[];
   const tx = db.transaction((ids: string[]) => {
     for (const id of ids) {
-      for (const t of ["audit", "cash", "expense", "record", "invite", "member"]) db.prepare(`delete from ${t} where family_id = ?`).run(id);
-      db.prepare("delete from family where id = ?").run(id);
+      // Children first: payslip references member and family (foreign keys are on)
+      for (const t of ["audit", "cash", "expense", "record", "invite", "checklist_done", "payslip", "member"]) {
+        db.prepare(`delete from ${t} where family_id = ?`).run(id);
+      }
+      db.prepare("delete from family where id = ? and demo = 1").run(id);
     }
   });
   tx(old.map((o) => o.id));
+  return old.length;
+}
+
+let timer: ReturnType<typeof setInterval> | undefined;
+
+/** Starts the hourly demo clean-up on the server (once per process), so 3 days holds even when nobody opens the demo. */
+export function startDemoCleanup(every = 3600 * 1000) {
+  if (timer) return;
+  const run = () => {
+    try {
+      const n = cleanupDemo();
+      if (n) console.log(`demo clean-up: deleted ${n} demo household(s) older than 3 days`);
+    } catch (e) {
+      console.error("demo clean-up failed", e instanceof Error ? e.message : e);
+    }
+  };
+  run();
+  timer = setInterval(run, every);
+  timer.unref();
 }
 
 /**
@@ -22,7 +50,7 @@ function cleanup() {
  * and salary and healthcare records (one shared with the caretaker).
  */
 export function seedDemo(userId: string, role: "admin" | "caretaker") {
-  cleanup();
+  cleanupDemo();
   const now = Date.now();
   const fid = newId();
   const master = newId();

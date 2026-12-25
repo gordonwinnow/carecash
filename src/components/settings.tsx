@@ -1,14 +1,12 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Check, Eye, LogOut, Moon, Sun, SunMoon } from "lucide-react";
-import { ACCENTS, LANGS, THEMES, type Lang } from "@/lib/i18n";
+import { ACCENTS, THEMES } from "@/lib/i18n";
 import { authClient } from "@/lib/auth-client";
-import { useLang, useT } from "./i18n";
+import { useT } from "./i18n";
+import { setCookie } from "./language-picker";
 
-function setCookie(k: string, v: string) {
-  document.cookie = `${k}=${encodeURIComponent(v)}; path=/; max-age=31536000; samesite=lax`;
-}
+export { LanguagePicker } from "./language-picker";
 
 const SWATCH: Record<string, string> = {
   green: "#1f9461",
@@ -18,40 +16,6 @@ const SWATCH: Record<string, string> = {
   pink: "#d6457f",
   teal: "#11898a",
 };
-
-export function LanguagePicker({ compact }: { compact?: boolean }) {
-  const lang = useLang();
-  const router = useRouter();
-  const choose = (l: Lang) => {
-    setCookie("lang", l);
-    document.documentElement.lang = l;
-    router.refresh();
-  };
-  if (compact)
-    return (
-      <select
-        value={lang}
-        onChange={(e) => choose(e.target.value as Lang)}
-        className="rounded-full bg-sunk px-4 py-2 text-base font-semibold outline-none"
-        aria-label="Language"
-      >
-        {LANGS.map((l) => (
-          <option key={l.code} value={l.code} lang={l.code}>
-            {l.label}
-          </option>
-        ))}
-      </select>
-    );
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      {LANGS.map((l) => (
-        <button key={l.code} type="button" className="chip" aria-pressed={lang === l.code} onClick={() => choose(l.code)}>
-          {l.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function ColorPicker() {
   const t = useT();

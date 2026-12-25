@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getUser, getT } from "@/lib/ctx";
 import { joinFamily } from "../../actions";
 import { Submit } from "@/components/ui";
-import { LanguagePicker } from "@/components/settings";
+import { LanguagePicker } from "@/components/language-picker";
 
 export default async function Join({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;

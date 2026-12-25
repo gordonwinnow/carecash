@@ -185,8 +185,45 @@ export function metrics(now = Date.now()) {
     speed: speed(now),
     stalled: stalled(now),
     integrity: integrity(),
+    ...habits(now, joined),
     sources: [...bySource.entries()].map(([source, v]) => ({ source, ...v })).sort((a, b) => b.households - a.households),
   };
+}
+
+/**
+ * Habits and sources, counts only, real households only (last 28 days = 4 weeks before `now`):
+ * - salaryConfirmed: households with at least one salary record its caregiver has confirmed (ack_at set), ever
+ * - employerLogsShopping: households where an employer typed in at least one expense in the last 28 days
+ *   (who typed it is created_by; older rows without it count their payer)
+ * - bySource: households created in the last 28 days per landing source (null for none, cut to 60 characters),
+ *   and how many of them are activated under the rule at the top of this file; top 20 by households
+ */
+export function habits(now = Date.now(), joined = joinedHouseholds()) {
+  const since = now - 4 * WEEK;
+  const n = (sql: string, ...args: unknown[]) => (db.prepare(sql).get(...args) as { n: number }).n;
+  const salaryConfirmed = n(
+    `select count(*) as n from family f where f.demo = 0
+       and exists(select 1 from record r where r.family_id = f.id and r.kind = 'salary' and r.ack_at is not null)`,
+  );
+  const employerLogsShopping = n(
+    `select count(*) as n from family f where f.demo = 0 and exists(
+       select 1 from expense e join member m on m.id = coalesce(e.created_by, e.member_id)
+       where e.family_id = f.id and m.role = 'admin' and e.created_at >= ?)`,
+    since,
+  );
+  const fams = db.prepare(`select id, substr(source, 1, 60) as source from family where demo = 0 and created_at >= ?`).all(since) as {
+    id: string;
+    source: string | null;
+  }[];
+  const by = new Map<string | null, { source: string | null; households: number; activated: number }>();
+  for (const f of fams) {
+    const source = f.source || null;
+    const row = by.get(source) ?? by.set(source, { source, households: 0, activated: 0 }).get(source)!;
+    row.households++;
+    if (joined.get(f.id)) row.activated++;
+  }
+  const bySource = [...by.values()].sort((a, b) => b.households - a.households).slice(0, 20);
+  return { salaryConfirmed, employerLogsShopping, bySource };
 }
 
 /**

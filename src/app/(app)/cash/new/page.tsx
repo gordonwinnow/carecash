@@ -1,4 +1,5 @@
-import { Check, Crown, UserRound } from "lucide-react";
+import Link from "next/link";
+import { Check, Crown, UserPlus, UserRound } from "lucide-react";
 import { db } from "@/lib/db";
 import { getT, requireCtx } from "@/lib/ctx";
 import { today } from "@/lib/format";
@@ -35,6 +36,22 @@ export default async function NewCash({ searchParams }: { searchParams: Promise<
         </div>
       )}
       {others.length === 1 && <input type="hidden" name="who" value={others[0].id} />}
+      {/* No caregiver yet: the same "give to" row shows where the money goes, and the next step is one tap away */}
+      {isAdmin && others.length === 1 && (
+        <div>
+          <div className="label">{t("giveTo")}</div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="chip min-h-16 flex-col !gap-1 py-2.5 text-base" aria-pressed="true">
+              <Crown size={22} />
+              <span className="leading-tight">{others[0].name}</span>
+            </button>
+            <Link href="/settings?invite=caretaker#invite" className="chip min-h-16 flex-col !gap-1 py-2.5 text-base">
+              <UserPlus size={22} />
+              <span className="leading-tight">{t("inviteCaretaker")}</span>
+            </Link>
+          </div>
+        </div>
+      )}
       <div>
         <label className="label" htmlFor="note">{t("note")}</label>
         <input id="note" name="note" className="field" maxLength={200} />

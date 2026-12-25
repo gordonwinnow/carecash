@@ -24,7 +24,7 @@ Pick 姐 or 阿姨 from your dad's answer. Keep it this short.
 
 > Leona 姐您好，我是 ○○ 的兒子 [名字]，謝謝您願意加我 🙏
 >
-> 我最近做了一個免費的小工具，幫請外籍看護的家庭記家用金：雇主給錢、看護按收到，每筆買菜拍收據，看護可以用印尼文操作。
+> 我最近做了一個免費的小工具，幫請外籍看護的家庭記家用金：雇主給錢、看護按「我收到了」，買菜可以拍收據，看護可以用印尼文操作。
 >
 > 因為我不是這個產業的人，很想跟您請教：雇主跟看護之間，菜錢、家用金常不常造成問題？仲介通常怎麼處理？
 >
@@ -41,7 +41,7 @@ Pick 姐 or 阿姨 from your dad's answer. Keep it this short.
 4. 新案剛到雇主家的第一週，你們會去做什麼？會給雇主什麼資料？
 5. 雇主現在都怎麼記家用金？筆記本？LINE？
 
-**Show** (2 minutes, only if she's curious): use the demo on two phones (登入頁 → 以雇主試用 / 以看護試用). Give NT$3,000 → caregiver side shows Indonesian → tap 已收到 → add a receipt → employer sees the balance.
+**Show** (2 minutes, only if she's curious): use the demo on two phones (登入頁 → 以雇主試用 / 以看護試用). Give NT$3,000 → caregiver side shows Indonesian → tap 我收到了 → add a receipt → employer sees the balance.
 
 **Ask for one thing** (choose based on how it went):
 - Warm: 「能不能請您挑 3–5 個新案的家庭，讓他們試用一個月？我可以幫每一家設定，每週跟您回報。」

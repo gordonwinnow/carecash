@@ -183,8 +183,75 @@ export function metrics(now = Date.now()) {
     weeks,
     funnelByRef: funnelByRef(now, joined),
     speed: speed(now),
+    stalled: stalled(now),
+    integrity: integrity(),
     sources: [...bySource.entries()].map(([source, v]) => ({ source, ...v })).sort((a, b) => b.households - a.households),
   };
+}
+
+/**
+ * Households stuck at a step, for the daily round (counts only, real households only):
+ * - noCaregiver48h: made 48+ hours ago and no caregiver has ever joined, split by the state of its invites
+ *   (none made yet, one still open, all expired)
+ * - caregiverNoExpense72h: the first caregiver joined 72+ hours ago and no caregiver has logged an expense since
+ * - cashUnconfirmed48h: household cash given 48+ hours ago that its caregiver has not confirmed yet
+ */
+export function stalled(now = Date.now()) {
+  const fams = db
+    .prepare(
+      `select f.id, f.created_at,
+        (select min(m.created_at) from member m where m.family_id = f.id and m.role = 'caretaker') as joined_at,
+        exists(select 1 from expense e join member m on m.id = e.member_id where e.family_id = f.id and m.role = 'caretaker') as logged,
+        (select count(*) from invite i where i.family_id = f.id and i.role = 'caretaker') as invites,
+        (select count(*) from invite i where i.family_id = f.id and i.role = 'caretaker' and i.expires_at > @now) as open_invites,
+        exists(select 1 from cash c where c.family_id = f.id and c.ack_at is null and c.created_at <= @now - 2 * 86400000) as old_pending
+       from family f where f.demo = 0`,
+    )
+    .all({ now }) as { id: string; created_at: number; joined_at: number | null; logged: number; invites: number; open_invites: number; old_pending: number }[];
+  const waiting = fams.filter((f) => f.joined_at === null && f.created_at <= now - 2 * DAY);
+  return {
+    noCaregiver48h: {
+      total: waiting.length,
+      noInvite: waiting.filter((f) => f.invites === 0).length,
+      inviteOpen: waiting.filter((f) => f.open_invites > 0).length,
+      inviteExpired: waiting.filter((f) => f.invites > 0 && f.open_invites === 0).length,
+    },
+    caregiverNoExpense72h: fams.filter((f) => f.joined_at !== null && f.joined_at <= now - 3 * DAY && !f.logged).length,
+    cashUnconfirmed48h: fams.filter((f) => f.old_pending).length,
+  };
+}
+
+/**
+ * Money adds up: rows that break the ledger's rules, counted over every household (demo ones too: the same code
+ * writes them). Balances are summed from these rows on every read, so each count should be 0.
+ * - otherHousehold: a cash, expense, salary/health record or pay slip that names a member of another household
+ * - notPositive: a cash, expense or record amount of 0 or less (the app only accepts 1 to 10,000,000)
+ * - confirmedByOther: money marked received whose standing confirmation was made by anyone but its caregiver
+ * - historyOutsideHousehold: a history line whose author is a member of another household
+ */
+export function integrity() {
+  const n = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
+  const otherHousehold =
+    n(`select count(*) as n from cash c where
+        not exists(select 1 from member m where m.id = c.caretaker_id and m.family_id = c.family_id)
+        or not exists(select 1 from member m where m.id = c.given_by and m.family_id = c.family_id)`) +
+    n(`select count(*) as n from expense e where not exists(select 1 from member m where m.id = e.member_id and m.family_id = e.family_id)`) +
+    n(`select count(*) as n from record r where
+        (r.caretaker_id is not null and not exists(select 1 from member m where m.id = r.caretaker_id and m.family_id = r.family_id))
+        or not exists(select 1 from member m where m.id = r.created_by and m.family_id = r.family_id)`) +
+    n(`select count(*) as n from payslip p where not exists(select 1 from member m where m.id = p.member_id and m.family_id = p.family_id)`);
+  const notPositive =
+    n(`select count(*) as n from cash where amount <= 0`) + n(`select count(*) as n from expense where amount <= 0`) + n(`select count(*) as n from record where amount <= 0`);
+  // The confirmation that stands now (the latest one, on a row still confirmed) must be the caregiver's own
+  const latestAck = (table: "cash" | "record") =>
+    n(`select count(*) as n from ${table} t where t.ack_at is not null and (
+         select a.member_id from audit a where a.entity = '${table}' and a.entity_id = t.id and a.action = 'ack' order by a.at desc limit 1
+       ) <> t.caretaker_id`);
+  const confirmedByOther = latestAck("cash") + latestAck("record");
+  const historyOutsideHousehold = n(
+    `select count(*) as n from audit a where exists(select 1 from member m where m.id = a.member_id and m.family_id <> a.family_id)`,
+  );
+  return { otherHousehold, notPositive, confirmedByOther, historyOutsideHousehold };
 }
 
 /** How fast the app feels on real phones in the last 7 days: per kind ("tap", "save") and screen, the median and slowest 10%. */

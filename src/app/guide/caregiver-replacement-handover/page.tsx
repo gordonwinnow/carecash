@@ -157,7 +157,7 @@ export default function ArticlePage() {
 
           <H2 id="carecash">用 CareCash 交接</H2>
           <P>
-            如果你用 CareCash 家用金，交接會簡單一些：帳上的餘額一直都是自動算好的，最後一次對帳只要點清現金、看數字對不對。每筆支出的收據照片按月份整理，修改紀錄也都留著。新看護來了，再邀請一位看護，傳一個連結，她用自己的語言加入；每位看護各有自己的家用金餘額，不會和舊看護的帳混在一起。建議先把舊看護的帳對完、結清，再把她從家庭成員中移除。
+            如果你用 CareCash 家用金，交接會簡單一些：帳上的餘額一直都是自動算好的，最後一次對帳只要點清現金、看數字對不對。收據照片按月份整理，修改紀錄也都留著。新看護來了，再邀請一位看護，傳一個連結，她用自己的語言加入；帳上仍是同一個家庭餘額，每筆紀錄都寫明是誰記的，舊看護的花費留在紀錄裡。建議先把舊看護的帳對完、結清，再把她從家庭成員中移除。
           </P>
 
           <H2 id="faq">常見問題</H2>
@@ -175,7 +175,7 @@ export default function ArticlePage() {
           <div className="card mt-12 p-6 text-center">
             <p className="text-2xl font-extrabold">好好結束，乾淨地重新開始</p>
             <p className="mt-3 text-lg text-muted">
-              CareCash 家用金：看護用母語拍收據記帳，交錢雙方確認，餘額自動算好。換看護時，每位看護各有自己的帳，不會混在一起。
+              CareCash 家用金：看護用母語拍收據記帳，交錢雙方確認，餘額自動算好。換看護時，每筆紀錄都寫明是誰記的，交接一清二楚。
             </p>
             <div className="mx-auto mt-5 max-w-xs">
               <Link href="/sign-in?mode=signup&ref=guide-handover" className="btn-primary">免費開始使用</Link>

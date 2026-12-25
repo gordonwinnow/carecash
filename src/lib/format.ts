@@ -40,9 +40,16 @@ export function dayKey(ms: number) {
  * A changed date from an edit form: keeps the original moment if the day is unchanged,
  * otherwise noon (Taiwan time) on the chosen day. Future dates are not allowed.
  */
+/** A YYYY-MM-DD day the calendar has, from 2000 on (Date.parse would roll 2026-02-31 over to March). */
+export function isRealDay(raw: unknown): raw is string {
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || raw < "2000-01-01") return false;
+  const ms = Date.parse(`${raw}T00:00:00Z`);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === raw;
+}
+
 export function movedDate(raw: unknown, original: number) {
   const v = String(raw ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v === dayKey(original)) return original;
+  if (!isRealDay(v) || v === dayKey(original)) return original;
   const ms = Date.parse(`${v}T12:00:00+08:00`);
   return Number.isFinite(ms) && ms <= Date.now() + 86_400_000 ? ms : original;
 }

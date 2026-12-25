@@ -36,10 +36,6 @@ export function dayKey(ms: number) {
   return new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ });
 }
 
-/**
- * A changed date from an edit form: keeps the original moment if the day is unchanged,
- * otherwise noon (Taiwan time) on the chosen day. Future dates are not allowed.
- */
 /** A YYYY-MM-DD day the calendar has, from 2000 on (Date.parse would roll 2026-02-31 over to March). */
 export function isRealDay(raw: unknown): raw is string {
   if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || raw < "2000-01-01") return false;
@@ -47,6 +43,10 @@ export function isRealDay(raw: unknown): raw is string {
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === raw;
 }
 
+/**
+ * A changed date from an edit form: keeps the original moment if the day is unchanged,
+ * otherwise noon (Taiwan time) on the chosen day. Future dates are not allowed.
+ */
 export function movedDate(raw: unknown, original: number) {
   const v = String(raw ?? "");
   if (!isRealDay(v) || v === dayKey(original)) return original;

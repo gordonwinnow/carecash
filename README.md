@@ -34,6 +34,8 @@ Employers record salary, healthcare and other costs, with an optional photo. Eac
 
 **Guest demo:** on the sign-in page, **Try as Employer** / **Try as Caretaker** signs in a throwaway guest with two months of sample data. Invites are off in the demo, and demo families are deleted after 3 days.
 
+**First-run cash question:** with the server setting `CASH_QUESTION=1` (on in production since 24 Dec), a new employer is asked once how they give household cash (a lump sum, each time, or the employer pays), and the home screen follows the answer. It can be changed later in Settings. Unset, nobody sees the question and every family gets the usual screens.
+
 **Settings:** 10 languages (繁體中文, English, Bahasa Indonesia, Tiếng Việt, Tagalog, ภาษาไทย, 日本語, 한국어, Español, Français), light/dark/auto, and 6 main colors. All are stored per device.
 
 **Public site and growth:** logged-out visitors get a zh-TW landing page at `/` and a broker page at `/partners` (its contact buttons show once `CONTACT_EMAIL` / `CONTACT_LINE_URL` are set). A visit with `?ref=<code>` or `utm_source` is remembered for 90 days (`src/proxy.ts`) and saved as `family.source` when that person creates a family. Owners see signups, weekly active users and households by source at `/stats`; scripts use `METRICS_TOKEN=… node scripts/metrics.mjs` (its own token; `FEEDBACK_TOKEN` does not work there). The growth plan, broker playbook and weekly log are in `growth/`.

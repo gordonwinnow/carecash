@@ -8,7 +8,7 @@
  *
  * Sources, each reported on its own so one failing does not hide the others:
  * - feedback: GET /api/feedback (needs FEEDBACK_TOKEN). Sender names are left out; only the text, status and date.
- * - signups:  GET /api/metrics (METRICS_TOKEN, else FEEDBACK_TOKEN). Counts only: weekly signups vs households.
+ * - signups:  GET /api/metrics (needs METRICS_TOKEN; the route refuses FEEDBACK_TOKEN). Counts only: weekly signups vs households.
  * - social:   the replies table in growth/content/social/TRACKER.md (read from origin/main; run `git fetch` first), rows
  *             from the last 45 days whose back-and-forth holds someone's words. A row is new when its key is not in the
  *             state file's `social_seen` (the state is only read here); without --state, when it is newer than --since.
@@ -64,7 +64,7 @@ async function feedback() {
 }
 
 async function signups() {
-  const r = await get("/api/metrics", process.env.METRICS_TOKEN || process.env.FEEDBACK_TOKEN);
+  const r = await get("/api/metrics", process.env.METRICS_TOKEN);
   if (!r.ok) return { ok: false, reason: r.reason };
   const [thisWeek, lastWeek] = r.data.weeks ?? [];
   return {

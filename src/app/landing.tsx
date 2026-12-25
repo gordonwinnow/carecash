@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BellRing, Camera, Handshake, History, Languages, ReceiptText, ScanBarcode, Users, Wallet } from "lucide-react";
 import { PurseIcon } from "@/components/logo";
-import { LanguagePicker } from "@/components/settings";
+import { LanguagePicker } from "@/components/language-picker";
 import { getCtx } from "@/lib/ctx";
 import type { Lang } from "@/lib/i18n";
 import { LANDING, type LandingCopy } from "./landing-copy";

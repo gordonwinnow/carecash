@@ -39,11 +39,3 @@ export function LabsSwitch({ initial }: { initial: boolean }) {
 export function LabsTag() {
   return <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-ink">Labs</span>;
 }
-
-export function PrintButton({ children }: { children: React.ReactNode }) {
-  return (
-    <button type="button" className="btn-tint" onClick={() => window.print()}>
-      {children}
-    </button>
-  );
-}

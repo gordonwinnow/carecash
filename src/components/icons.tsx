@@ -34,7 +34,3 @@ export function Badge({ id, size = 56, tone }: { id: string; size?: number; tone
     </span>
   );
 }
-
-export function iconFor(id: string) {
-  return ICONS[id] ?? Package;
-}

@@ -44,7 +44,12 @@ export type Dates = { arrival_date: string | null; contract_start: string | null
 export type Status = "overdue" | "soon" | "later" | "done";
 export type Item = { key: ItemKey; group: Group; period: string; due: string; status: Status; doneAt: number | null };
 
-export const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
+// A real calendar day: Date.parse rolls 2026-02-31 over to March, so the parsed day must read back the same
+export const isDay = (v: unknown): v is string => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
+};
 export const isMonth = (v: unknown): v is string => typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
 
 // Plain calendar arithmetic on YYYY-MM-DD strings (UTC, no time zone surprises)

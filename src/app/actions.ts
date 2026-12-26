@@ -14,6 +14,7 @@ import { pushEndpointAllowed } from "@/lib/push";
 import { normalizeCarrier } from "@/lib/carrier";
 import { ownerUserIds, updateFeedback } from "@/lib/feedback";
 import { cashModelOf, cashQuestionOn, isCashModel } from "@/lib/cash-model";
+import { refCode } from "@/lib/ref";
 
 const COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
 
@@ -65,7 +66,8 @@ export async function createFamily(fd: FormData) {
   const fid = newId();
   const mid = newId();
   const now = Date.now();
-  const source = (await cookies()).get("cc_ref")?.value?.slice(0, 60) || null;
+  // The proxy sets cc_ref only when well formed, but a browser can send any cookie: check it again before storing
+  const source = refCode((await cookies()).get("cc_ref")?.value);
   db.transaction(() => {
     db.prepare("insert into family (id, name, created_at, source, cash_model) values (?, ?, ?, ?, ?)").run(fid, name, now, source, cashQuestionOn() ? "unsure" : null);
     db.prepare("insert into member (id, family_id, user_id, role, name, created_at) values (?, ?, ?, 'admin', ?, ?)").run(

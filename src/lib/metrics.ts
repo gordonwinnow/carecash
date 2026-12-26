@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { shownRef } from "./ref";
 
 /**
  * Growth numbers for the owners (page /stats, and /api/metrics for scripts/metrics.mjs).
@@ -88,7 +89,8 @@ function funnelByRef(now: number, joined: Map<string, boolean>): FunnelRow[] {
   const firstWeek = weekStartTaipei(now) - 11 * WEEK;
   const fams = db
     .prepare(`select id, created_at, coalesce(source, '(direct)') as source from family where demo = 0 and created_at >= ?`)
-    .all(firstWeek) as { id: string; created_at: number; source: string }[];
+    .all(firstWeek)
+    .map((f) => ({ ...(f as { id: string; created_at: number; source: string }), source: shownRef((f as { source: string }).source) }));
   const acts = new Map<string, { admin: number[]; caretaker: number[] }>();
   for (const r of db
     .prepare(
@@ -132,7 +134,11 @@ export function metrics(now = Date.now()) {
         (select max(at) from audit a where a.family_id = f.id) as last_at
        from family f where f.demo = 0`,
     )
-    .all() as { id: string; created_at: number; source: string; caretaker_logged: number; has_cash: number; last_at: number | null }[];
+    .all()
+    .map((f) => {
+      const r = f as { id: string; created_at: number; source: string; caretaker_logged: number; has_cash: number; last_at: number | null };
+      return { ...r, source: shownRef(r.source) };
+    });
 
   const joined = joinedHouseholds();
   const weekStart = now - WEEK;
@@ -217,7 +223,7 @@ export function habits(now = Date.now(), joined = joinedHouseholds()) {
   }[];
   const by = new Map<string | null, { source: string | null; households: number; activated: number }>();
   for (const f of fams) {
-    const source = f.source || null;
+    const source = f.source ? shownRef(f.source) : null;
     const row = by.get(source) ?? by.set(source, { source, households: 0, activated: 0 }).get(source)!;
     row.households++;
     if (joined.get(f.id)) row.activated++;
@@ -267,7 +273,7 @@ export function stalled(now = Date.now()) {
         ageDays: Math.floor((now - f.created_at) / DAY),
         invite: f.invites === 0 ? "none" : f.open_invites > 0 ? "open" : "expired",
         owner: owned === null ? null : owned.has(f.id),
-        source: f.source ? f.source.slice(0, 60) : null,
+        source: f.source ? shownRef(f.source) : null,
         recorded: !!f.recorded,
       })),
   };

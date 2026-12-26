@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * Feedback loop check: what users said since the last run. Read-only; prints one JSON line and changes nothing.
+ * Feedback loop check: what users said since the last run. Read-only toward the app; prints one JSON line.
  * The scheduled task `loop-carecash-feedback` runs it, then a model groups the new items by theme
  * (see HQ/loops/README.md). Quiet days print `"new": 0` and need no model.
  *
- *   node scripts/loops/feedback.mjs [--since <ISO time>] [--state <loop state JSON>] [--tracker <path to TRACKER.md>]
+ *   node scripts/loops/feedback.mjs [--since <ISO time>] [--state <loop state JSON>] [--save] [--tracker <path to TRACKER.md>]
+ *
+ * --save (needs --state): after printing, writes back to the state file `social_seen` (plus this run's social keys,
+ * the last 200) when the social source was read, and `last_run_at` (this run's ran_at) when every source was read.
+ * Other fields (themes, blind, note) are kept. Without --save the state file is only read.
  *
  * Sources, each reported on its own so one failing does not hide the others:
  * - feedback: GET /api/feedback (needs FEEDBACK_TOKEN). Sender names are left out; only the text, status and date.
@@ -120,10 +124,11 @@ function social() {
 const [fb, su] = await Promise.all([feedback(), signups()]);
 const so = social();
 const items = [...fb.items, ...so.items].sort((a, b) => a.at.localeCompare(b.at));
+const ranAt = new Date().toISOString();
 console.log(
   JSON.stringify({
     loop: "feedback",
-    ran_at: new Date().toISOString(),
+    ran_at: ranAt,
     since: since.toISOString(),
     new: items.length,
     sources: { feedback: fb.source, signups: su.ok ? { ok: true } : su, social: so.source },
@@ -131,3 +136,25 @@ console.log(
     items,
   }),
 );
+
+if (process.argv.includes("--save")) {
+  const file = arg("state");
+  if (!file) {
+    console.error("--save needs --state");
+    process.exit(2);
+  }
+  let state = {};
+  try {
+    state = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    state = {};
+  }
+  if (so.source.ok) {
+    const keys = [...(state.social_seen ?? []), ...so.items.map((i) => i.key)];
+    state.social_seen = [...new Set(keys)].slice(-200);
+  }
+  if (fb.source.ok && su.ok && so.source.ok) state.last_run_at = ranAt;
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(state, null, 2) + "\n");
+  fs.renameSync(tmp, file);
+}

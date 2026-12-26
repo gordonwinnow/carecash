@@ -232,11 +232,15 @@ export function habits(now = Date.now(), joined = joinedHouseholds()) {
  *   (none made yet, one still open, all expired)
  * - caregiverNoExpense72h: the first caregiver joined 72+ hours ago and no caregiver has logged an expense since
  * - cashUnconfirmed48h: household cash given 48+ hours ago that its caregiver has not confirmed yet
+ * - noCaregiver48hHouseholds: the same households as noCaregiver48h, oldest first (at most 20), so a Head can tell
+ *   a test household from a real one without any name or contact: its age in days, its invite state, whether an
+ *   OWNER_EMAILS address runs it, its source code, and whether anything was recorded in it
  */
 export function stalled(now = Date.now()) {
   const fams = db
     .prepare(
-      `select f.id, f.created_at,
+      `select f.id, f.created_at, f.source,
+        exists(select 1 from cash c where c.family_id = f.id) or exists(select 1 from expense e where e.family_id = f.id) as recorded,
         (select min(m.created_at) from member m where m.family_id = f.id and m.role = 'caretaker') as joined_at,
         exists(select 1 from expense e join member m on m.id = e.member_id where e.family_id = f.id and m.role = 'caretaker') as logged,
         (select count(*) from invite i where i.family_id = f.id and i.role = 'caretaker') as invites,
@@ -244,8 +248,9 @@ export function stalled(now = Date.now()) {
         exists(select 1 from cash c where c.family_id = f.id and c.ack_at is null and c.created_at <= @now - 2 * 86400000) as old_pending
        from family f where f.demo = 0`,
     )
-    .all({ now }) as { id: string; created_at: number; joined_at: number | null; logged: number; invites: number; open_invites: number; old_pending: number }[];
+    .all({ now }) as { id: string; created_at: number; source: string | null; recorded: number; joined_at: number | null; logged: number; invites: number; open_invites: number; old_pending: number }[];
   const waiting = fams.filter((f) => f.joined_at === null && f.created_at <= now - 2 * DAY);
+  const owned = ownedFamilies();
   return {
     noCaregiver48h: {
       total: waiting.length,
@@ -255,7 +260,34 @@ export function stalled(now = Date.now()) {
     },
     caregiverNoExpense72h: fams.filter((f) => f.joined_at !== null && f.joined_at <= now - 3 * DAY && !f.logged).length,
     cashUnconfirmed48h: fams.filter((f) => f.old_pending).length,
+    noCaregiver48hHouseholds: [...waiting]
+      .sort((a, b) => a.created_at - b.created_at)
+      .slice(0, 20)
+      .map((f) => ({
+        ageDays: Math.floor((now - f.created_at) / DAY),
+        invite: f.invites === 0 ? "none" : f.open_invites > 0 ? "open" : "expired",
+        owner: owned === null ? null : owned.has(f.id),
+        source: f.source ? f.source.slice(0, 60) : null,
+        recorded: !!f.recorded,
+      })),
   };
+}
+
+/** Ids of households where an employer's account email is in OWNER_EMAILS; null when that can't be told (no list, or no read). */
+function ownedFamilies(): Set<string> | null {
+  const list = (process.env.OWNER_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (!list.length) return null;
+  try {
+    const rows = db
+      .prepare(
+        `select distinct m.family_id from member m join user u on u.id = m.user_id
+         where m.role = 'admin' and lower(u.email) in (${list.map(() => "?").join(",")})`,
+      )
+      .all(...list) as { family_id: string }[];
+    return new Set(rows.map((r) => r.family_id));
+  } catch {
+    return null;
+  }
 }
 
 /**

@@ -16,7 +16,7 @@ describe("ref codes", () => {
   it("accepts short codes and refuses anything else", () => {
     expect(refCode("threads")).toBe("threads");
     expect(refCode("fb:dec-flyer_2")).toBe("fb:dec-flyer_2");
-    for (const bad of ["", "Threads", "a b", "name@mail", "x".repeat(61), "中文", null, undefined]) expect(refCode(bad)).toBeNull();
+    for (const bad of ["", "Threads", "a b", "name@mail", "0912345678", "x".repeat(61), "中文", null, undefined]) expect(refCode(bad)).toBeNull();
   });
 
   it("reports show a stored value that isn't a code as (other)", () => {

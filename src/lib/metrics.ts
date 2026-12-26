@@ -217,7 +217,7 @@ export function habits(now = Date.now(), joined = joinedHouseholds()) {
        where e.family_id = f.id and m.role = 'admin' and e.created_at >= ?)`,
     since,
   );
-  const fams = db.prepare(`select id, substr(source, 1, 60) as source from family where demo = 0 and created_at >= ?`).all(since) as {
+  const fams = db.prepare(`select id, source from family where demo = 0 and created_at >= ?`).all(since) as {
     id: string;
     source: string | null;
   }[];
@@ -239,8 +239,8 @@ export function habits(now = Date.now(), joined = joinedHouseholds()) {
  * - caregiverNoExpense72h: the first caregiver joined 72+ hours ago and no caregiver has logged an expense since
  * - cashUnconfirmed48h: household cash given 48+ hours ago that its caregiver has not confirmed yet
  * - noCaregiver48hHouseholds: the same households as noCaregiver48h, oldest first (at most 20), so a Head can tell
- *   a test household from a real one without any name or contact: its age in days, its invite state, whether an
- *   OWNER_EMAILS address runs it, its source code, and whether anything was recorded in it
+ *   a test household from a real one without any name or contact: its age band, its invite state, whether an
+ *   OWNER_EMAILS address runs it, its source code (only when 3+ households share it), and whether anything was recorded
  */
 export function stalled(now = Date.now()) {
   const fams = db
@@ -257,6 +257,9 @@ export function stalled(now = Date.now()) {
     .all({ now }) as { id: string; created_at: number; source: string | null; recorded: number; joined_at: number | null; logged: number; invites: number; open_invites: number; old_pending: number }[];
   const waiting = fams.filter((f) => f.joined_at === null && f.created_at <= now - 2 * DAY);
   const owned = ownedFamilies();
+  // Per-row sources only when 3+ real households share them, so a row can't be matched to a one-off link
+  const perSource = new Map<string, number>();
+  for (const f of fams) if (f.source) perSource.set(f.source, (perSource.get(f.source) ?? 0) + 1);
   return {
     noCaregiver48h: {
       total: waiting.length,
@@ -270,13 +273,18 @@ export function stalled(now = Date.now()) {
       .sort((a, b) => a.created_at - b.created_at)
       .slice(0, 20)
       .map((f) => ({
-        ageDays: Math.floor((now - f.created_at) / DAY),
+        age: ageBand(now - f.created_at),
         invite: f.invites === 0 ? "none" : f.open_invites > 0 ? "open" : "expired",
         owner: owned === null ? null : owned.has(f.id),
-        source: f.source ? shownRef(f.source) : null,
+        source: f.source ? ((perSource.get(f.source) ?? 0) >= 3 ? shownRef(f.source) : "(few)") : null,
         recorded: !!f.recorded,
       })),
   };
+}
+
+/** A household's age as a band, not a day count, so the list doesn't date a sign-up. */
+function ageBand(ms: number): "2-6d" | "7-13d" | "14d+" {
+  return ms < 7 * DAY ? "2-6d" : ms < 14 * DAY ? "7-13d" : "14d+";
 }
 
 /** Ids of households where an employer's account email is in OWNER_EMAILS; null when that can't be told (no list, or no read). */

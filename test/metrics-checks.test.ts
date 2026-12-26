@@ -63,19 +63,29 @@ describe("stalled", () => {
     vi.stubEnv("OWNER_EMAILS", `${old.admin.userId}@test.local`);
     const list = stalled().noCaregiver48hHouseholds;
     expect(list).toEqual([
-      { ageDays: 9, invite: "none", owner: true, source: "threads", recorded: false },
-      { ageDays: 5, invite: "expired", owner: false, source: null, recorded: true },
-      { ageDays: 2, invite: "open", owner: false, source: null, recorded: false },
+      { age: "7-13d", invite: "none", owner: true, source: "(few)", recorded: false },
+      { age: "2-6d", invite: "expired", owner: false, source: null, recorded: true },
+      { age: "2-6d", invite: "open", owner: false, source: null, recorded: false },
     ]);
     for (const id of [old.familyId, open.familyId, lapsed.familyId, old.admin.userId]) expect(JSON.stringify(list)).not.toContain(id);
     expect(JSON.stringify(list)).not.toContain("test.local");
+  });
+
+  it("shows a source in the list only when 3 or more households share it", () => {
+    for (const h of [bare(72), bare(80), bare(90)]) db.prepare("update family set source = 'threads' where id = ?").run(h.familyId);
+    const one = bare(100);
+    db.prepare("update family set source = 'flyer' where id = ?").run(one.familyId);
+    const shown = stalled().noCaregiver48hHouseholds.map((h) => h.source);
+    expect(shown.filter((s) => s === "threads")).toHaveLength(3);
+    expect(shown).toContain("(few)");
+    expect(shown).not.toContain("flyer");
   });
 
   it("lists at most 20 households", () => {
     for (let i = 0; i < 22; i++) bare(72 + i);
     const list = stalled().noCaregiver48hHouseholds;
     expect(list).toHaveLength(20);
-    expect(list[0].ageDays).toBe(Math.floor((72 + 21) / 24));
+    expect(list[0].age).toBe("2-6d");
   });
 
   it("counts a caregiver who joined 72+ hours ago and has logged nothing", async () => {

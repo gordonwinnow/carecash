@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { shownRef } from "./ref";
 
 /**
  * Growth numbers for the owners (page /stats, and /api/metrics for scripts/metrics.mjs).
@@ -88,7 +89,8 @@ function funnelByRef(now: number, joined: Map<string, boolean>): FunnelRow[] {
   const firstWeek = weekStartTaipei(now) - 11 * WEEK;
   const fams = db
     .prepare(`select id, created_at, coalesce(source, '(direct)') as source from family where demo = 0 and created_at >= ?`)
-    .all(firstWeek) as { id: string; created_at: number; source: string }[];
+    .all(firstWeek)
+    .map((f) => ({ ...(f as { id: string; created_at: number; source: string }), source: shownRef((f as { source: string }).source) }));
   const acts = new Map<string, { admin: number[]; caretaker: number[] }>();
   for (const r of db
     .prepare(
@@ -132,7 +134,11 @@ export function metrics(now = Date.now()) {
         (select max(at) from audit a where a.family_id = f.id) as last_at
        from family f where f.demo = 0`,
     )
-    .all() as { id: string; created_at: number; source: string; caretaker_logged: number; has_cash: number; last_at: number | null }[];
+    .all()
+    .map((f) => {
+      const r = f as { id: string; created_at: number; source: string; caretaker_logged: number; has_cash: number; last_at: number | null };
+      return { ...r, source: shownRef(r.source) };
+    });
 
   const joined = joinedHouseholds();
   const weekStart = now - WEEK;
@@ -211,13 +217,13 @@ export function habits(now = Date.now(), joined = joinedHouseholds()) {
        where e.family_id = f.id and m.role = 'admin' and e.created_at >= ?)`,
     since,
   );
-  const fams = db.prepare(`select id, substr(source, 1, 60) as source from family where demo = 0 and created_at >= ?`).all(since) as {
+  const fams = db.prepare(`select id, source from family where demo = 0 and created_at >= ?`).all(since) as {
     id: string;
     source: string | null;
   }[];
   const by = new Map<string | null, { source: string | null; households: number; activated: number }>();
   for (const f of fams) {
-    const source = f.source || null;
+    const source = f.source ? shownRef(f.source) : null;
     const row = by.get(source) ?? by.set(source, { source, households: 0, activated: 0 }).get(source)!;
     row.households++;
     if (joined.get(f.id)) row.activated++;
@@ -233,8 +239,8 @@ export function habits(now = Date.now(), joined = joinedHouseholds()) {
  * - caregiverNoExpense72h: the first caregiver joined 72+ hours ago and no caregiver has logged an expense since
  * - cashUnconfirmed48h: household cash given 48+ hours ago that its caregiver has not confirmed yet
  * - noCaregiver48hHouseholds: the same households as noCaregiver48h, oldest first (at most 20), so a Head can tell
- *   a test household from a real one without any name or contact: its age in days, its invite state, whether an
- *   OWNER_EMAILS address runs it, its source code, and whether anything was recorded in it
+ *   a test household from a real one without any name or contact: its age band, its invite state, whether an
+ *   OWNER_EMAILS address runs it, its source code (only when 3+ households share it), and whether anything was recorded
  */
 export function stalled(now = Date.now()) {
   const fams = db
@@ -251,6 +257,9 @@ export function stalled(now = Date.now()) {
     .all({ now }) as { id: string; created_at: number; source: string | null; recorded: number; joined_at: number | null; logged: number; invites: number; open_invites: number; old_pending: number }[];
   const waiting = fams.filter((f) => f.joined_at === null && f.created_at <= now - 2 * DAY);
   const owned = ownedFamilies();
+  // Per-row sources only when 3+ real households share them, so a row can't be matched to a one-off link
+  const perSource = new Map<string, number>();
+  for (const f of fams) if (f.source) perSource.set(f.source, (perSource.get(f.source) ?? 0) + 1);
   return {
     noCaregiver48h: {
       total: waiting.length,
@@ -264,13 +273,18 @@ export function stalled(now = Date.now()) {
       .sort((a, b) => a.created_at - b.created_at)
       .slice(0, 20)
       .map((f) => ({
-        ageDays: Math.floor((now - f.created_at) / DAY),
+        age: ageBand(now - f.created_at),
         invite: f.invites === 0 ? "none" : f.open_invites > 0 ? "open" : "expired",
         owner: owned === null ? null : owned.has(f.id),
-        source: f.source ? f.source.slice(0, 60) : null,
+        source: f.source ? ((perSource.get(f.source) ?? 0) >= 3 ? shownRef(f.source) : "(few)") : null,
         recorded: !!f.recorded,
       })),
   };
+}
+
+/** A household's age as a band, not a day count, so the list doesn't date a sign-up. */
+function ageBand(ms: number): "2-6d" | "7-13d" | "14d+" {
+  return ms < 7 * DAY ? "2-6d" : ms < 14 * DAY ? "7-13d" : "14d+";
 }
 
 /** Ids of households where an employer's account email is in OWNER_EMAILS; null when that can't be told (no list, or no read). */

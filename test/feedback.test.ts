@@ -20,9 +20,12 @@ const rowsOf = (userId: string) => db.prepare("select * from feedback where user
 const one = (id: string) => db.prepare("select * from feedback where id = ?").get(id) as Row;
 const emailOf = (p: Person) => `${p.userId}@test.local`;
 
-/** Makes this person one of the app's owners (OWNER_EMAILS, and an account row the owner lookup can find). */
+/** Makes this person one of the app's owners (OWNER_EMAILS, an account row, and a Google sign-in on it). */
 const makeOwner = (...people: Person[]) => {
-  for (const p of people) db.prepare("insert or ignore into user (id, email) values (?, ?)").run(p.userId, emailOf(p));
+  for (const p of people) {
+    db.prepare("insert or ignore into user (id, email) values (?, ?)").run(p.userId, emailOf(p));
+    db.prepare(`insert or ignore into account (id, providerId, userId, createdAt) values (?, 'google', ?, '2026-01-01T00:00:00.000Z')`).run(`g-${p.userId}`, p.userId);
+  }
   vi.stubEnv("OWNER_EMAILS", people.map(emailOf).join(","));
 };
 
@@ -44,6 +47,7 @@ const answer = (payload: unknown, token: string | null = TOKEN) =>
 beforeAll(() => {
   // Better Auth's account table is not part of the test database
   db.exec("create table if not exists user (id text primary key, email text)");
+  db.exec(`create table if not exists account (id text primary key, providerId text not null, userId text not null, createdAt text not null)`);
 });
 beforeEach(() => pushed.mockClear());
 afterEach(() => vi.unstubAllEnvs());

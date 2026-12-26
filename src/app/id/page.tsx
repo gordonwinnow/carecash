@@ -32,7 +32,7 @@ const PROTECT = [
   {
     icon: Camera,
     t: "Foto struk jadi bukti",
-    d: "Setiap belanja ada foto struknya. Kalau ada yang bertanya uangnya dipakai untuk apa, jawabannya sudah ada di sana.",
+    d: "Foto struk tersimpan bersama belanjanya. Kalau ada yang bertanya uangnya dipakai untuk apa, jawabannya sudah ada di sana.",
   },
   {
     icon: PiggyBank,

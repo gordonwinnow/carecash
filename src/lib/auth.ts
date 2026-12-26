@@ -49,6 +49,8 @@ export const auth = betterAuth({
   // carecash.fly.dev: the old address, still used by the iPhone app
   trustedOrigins: ["https://appleid.apple.com", "https://carecash.fly.dev"],
   session: { expiresIn: 60 * 60 * 24 * 180, updateAge: 60 * 60 * 24 },
+  // Better Auth's default account linking won't join a Google or Apple sign-in to an unverified password account
+  // (requireLocalEmailVerified). Owner access (lib/owners.ts) relies on that: keep it if linking is ever configured.
   emailAndPassword: { enabled: true, minPasswordLength: 6, autoSignIn: true },
   socialProviders: {
     ...(providers.google && {

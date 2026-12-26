@@ -62,6 +62,14 @@ describe("who counts as an owner", () => {
     expect(isOwner(u)).toBe(false);
   });
 
+  it("the Google sign-in must date from the account's first minute", () => {
+    const within = account(addr(), [["credential", "2026-12-01T00:00:00.000Z"], ["google", "2026-12-01T00:00:59.000Z"]]);
+    const after = account(addr(), [["credential", "2026-12-01T00:00:00.000Z"], ["google", "2026-12-01T00:01:01.000Z"]]);
+    owners(within.email, after.email);
+    expect(isOwner(within)).toBe(true);
+    expect(isOwner(after)).toBe(false);
+  });
+
   it("an owner who adds a password after signing in with Google is still an owner", () => {
     const u = account(addr(), [["google", T1], ["credential", T2]]);
     owners(u.email);

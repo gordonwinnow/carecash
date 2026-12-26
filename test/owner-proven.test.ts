@@ -99,6 +99,6 @@ describe("owner pages", () => {
     as(h.admin, h.familyId);
     expect(fake.user?.email).toBe(email);
     await expect(StatsPage()).rejects.toThrow(Redirect);
-    await expect(ReviewFeedback({ searchParams: Promise.resolve({}) } as never)).rejects.toThrow(Redirect);
+    await expect(ReviewFeedback()).rejects.toThrow(Redirect);
   });
 });

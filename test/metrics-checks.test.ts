@@ -45,6 +45,26 @@ describe("stalled", () => {
     expect(stalled().noCaregiver48h).toEqual({ total: 3, noInvite: 1, inviteOpen: 1, inviteExpired: 1 });
   });
 
+  it("lists those households oldest first by age, invite state, owner, source and activity, with no ids or names", () => {
+    db.exec("create table if not exists user (id text primary key, email text)");
+    const old = bare(24 * 9);
+    db.prepare("update family set source = ? where id = ?").run("threads", old.familyId);
+    db.prepare("insert or ignore into user (id, email) values (?, ?)").run(old.admin.userId, `${old.admin.userId}@test.local`);
+    vi.stubEnv("OWNER_EMAILS", `${old.admin.userId}@test.local`);
+    const open = bare(50);
+    invite(open.familyId, open.admin.memberId, 24);
+    bare(47);
+    bare(100, true);
+    const list = stalled().noCaregiver48hHouseholds;
+    expect(list).toEqual([
+      { ageDays: 9, invite: "none", owner: true, source: "threads", recorded: false },
+      { ageDays: 2, invite: "open", owner: false, source: null, recorded: false },
+    ]);
+    expect(JSON.stringify(list)).not.toContain(old.familyId);
+    expect(JSON.stringify(list)).not.toContain("test.local");
+    vi.unstubAllEnvs();
+  });
+
   it("counts a caregiver who joined 72+ hours ago and has logged nothing", async () => {
     const quiet = bare(24 * 5);
     caregiverJoined(quiet.familyId, 80);

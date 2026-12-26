@@ -273,10 +273,10 @@ export function stalled(now = Date.now()) {
   };
 }
 
-/** Ids of households where an employer's account email is in OWNER_EMAILS; null when that can't be read. */
+/** Ids of households where an employer's account email is in OWNER_EMAILS; null when that can't be told (no list, or no read). */
 function ownedFamilies(): Set<string> | null {
   const list = (process.env.OWNER_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-  if (!list.length) return new Set();
+  if (!list.length) return null;
   try {
     const rows = db
       .prepare(

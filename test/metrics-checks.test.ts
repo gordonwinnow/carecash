@@ -6,6 +6,7 @@ import { timeAt } from "./fake";
 import { as, form, household, member } from "./seed";
 
 vi.mock("@/lib/auth", async () => (await import("./fake")).fakeAuth());
+afterEach(() => vi.unstubAllEnvs());
 
 const HOUR = 3600_000;
 
@@ -45,24 +46,36 @@ describe("stalled", () => {
     expect(stalled().noCaregiver48h).toEqual({ total: 3, noInvite: 1, inviteOpen: 1, inviteExpired: 1 });
   });
 
-  it("lists those households oldest first by age, invite state, owner, source and activity, with no ids or names", () => {
+  it("lists those households oldest first by age, invite state, owner, source and activity, with no ids or names", async () => {
     db.exec("create table if not exists user (id text primary key, email text)");
+    const open = bare(50); // made first, but younger
+    invite(open.familyId, open.admin.memberId, 24);
     const old = bare(24 * 9);
     db.prepare("update family set source = ? where id = ?").run("threads", old.familyId);
     db.prepare("insert or ignore into user (id, email) values (?, ?)").run(old.admin.userId, `${old.admin.userId}@test.local`);
-    vi.stubEnv("OWNER_EMAILS", `${old.admin.userId}@test.local`);
-    const open = bare(50);
-    invite(open.familyId, open.admin.memberId, 24);
+    const lapsed = bare(24 * 5);
+    invite(lapsed.familyId, lapsed.admin.memberId, -24);
+    as(lapsed.admin, lapsed.familyId);
+    await addExpenseInstant(form({ amount: "80", category: "food" }));
     bare(47);
     bare(100, true);
+    expect(stalled().noCaregiver48hHouseholds.map((h) => h.owner)).toEqual([null, null, null]); // no owner list: can't tell
+    vi.stubEnv("OWNER_EMAILS", `${old.admin.userId}@test.local`);
     const list = stalled().noCaregiver48hHouseholds;
     expect(list).toEqual([
       { ageDays: 9, invite: "none", owner: true, source: "threads", recorded: false },
+      { ageDays: 5, invite: "expired", owner: false, source: null, recorded: true },
       { ageDays: 2, invite: "open", owner: false, source: null, recorded: false },
     ]);
-    expect(JSON.stringify(list)).not.toContain(old.familyId);
+    for (const id of [old.familyId, open.familyId, lapsed.familyId, old.admin.userId]) expect(JSON.stringify(list)).not.toContain(id);
     expect(JSON.stringify(list)).not.toContain("test.local");
-    vi.unstubAllEnvs();
+  });
+
+  it("lists at most 20 households", () => {
+    for (let i = 0; i < 22; i++) bare(72 + i);
+    const list = stalled().noCaregiver48hHouseholds;
+    expect(list).toHaveLength(20);
+    expect(list[0].ageDays).toBe(Math.floor((72 + 21) / 24));
   });
 
   it("counts a caregiver who joined 72+ hours ago and has logged nothing", async () => {

@@ -11,7 +11,7 @@ vi.mock("@/lib/auth", async () => (await import("./fake")).fakeAuth());
 
 // Better Auth's tables are not part of the test database: the columns the owner rule reads
 beforeAll(() => {
-  db.exec("create table if not exists user (id text primary key, email text)");
+  db.exec("create table if not exists user (id text primary key, email text, emailVerified integer not null default 0, createdAt text)");
   db.exec("create table if not exists account (id text primary key, providerId text not null, userId text not null, createdAt text not null)");
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -19,10 +19,10 @@ afterEach(() => vi.unstubAllEnvs());
 const T1 = "2026-12-01T00:00:00.000Z";
 const T2 = "2026-12-02T00:00:00.000Z";
 
-/** An account with this address and these sign-ins, in order of creation. */
-function account(email: string, signIns: [provider: string, at: string][]) {
+/** An account with this address, made at the first sign-in's time, with these sign-ins in order. */
+function account(email: string, signIns: [provider: string, at: string][], verified = true) {
   const id = newId();
-  db.prepare("insert into user (id, email) values (?, ?)").run(id, email);
+  db.prepare("insert into user (id, email, emailVerified, createdAt) values (?, ?, ?, ?)").run(id, email, verified ? 1 : 0, signIns[0]?.[1] ?? T1);
   for (const [p, at] of signIns) db.prepare("insert into account (id, providerId, userId, createdAt) values (?, ?, ?, ?)").run(newId(), p, id, at);
   return { id, email };
 }
@@ -40,6 +40,18 @@ describe("who counts as an owner", () => {
 
   it("an owner address made with only a password is not an owner, since nothing checked the address", () => {
     const u = account(addr(), [["credential", T1]]);
+    owners(u.email);
+    expect(isOwner(u)).toBe(false);
+  });
+
+  it("a Google account whose address Google never verified is not an owner", () => {
+    const u = account(addr(), [["google", T1]], false);
+    owners(u.email);
+    expect(isOwner(u)).toBe(false);
+  });
+
+  it("a password account whose address became verified and then got Google is still not an owner", () => {
+    const u = account(addr(), [["credential", T1], ["google", T2]], true);
     owners(u.email);
     expect(isOwner(u)).toBe(false);
   });
@@ -93,7 +105,7 @@ describe("owner pages", () => {
   it("someone holding a password made first on an owner address is sent away from the stats and the feedback review", async () => {
     const h = household();
     const email = `${h.admin.userId}@test.local`;
-    db.prepare("insert into user (id, email) values (?, ?)").run(h.admin.userId, email);
+    db.prepare("insert into user (id, email, emailVerified, createdAt) values (?, ?, 0, ?)").run(h.admin.userId, email, T1);
     db.prepare("insert into account (id, providerId, userId, createdAt) values (?, 'credential', ?, ?)").run(newId(), h.admin.userId, T1);
     owners(email);
     as(h.admin, h.familyId);

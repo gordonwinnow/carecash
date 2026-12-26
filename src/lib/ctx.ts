@@ -111,7 +111,7 @@ function balanceFor(who: string, params: Record<string, string>) {
 
 /**
  * The people who run the app and answer feedback: an address in OWNER_EMAILS (a server secret, never in the code),
- * on an account that signs in with Google or Apple and had no password before that (lib/owners.ts).
+ * on an account created by a Google or Apple sign-in with the address verified (lib/owners.ts).
  */
 export function isOwner(user: { id?: string | null; email?: string | null } | null | undefined) {
   return isOwnerAccount(user);

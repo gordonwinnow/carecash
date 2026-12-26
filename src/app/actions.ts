@@ -104,6 +104,13 @@ export async function createInvite(role: "admin" | "caretaker") {
   return code;
 }
 
+/** Ends the unused invites of a household: all of them, or only those one member created. */
+function expireInvites(familyId: string, createdBy?: string) {
+  const now = Date.now();
+  if (createdBy) db.prepare("update invite set expires_at = ? where family_id = ? and created_by = ? and expires_at > ?").run(now, familyId, createdBy, now);
+  else db.prepare("update invite set expires_at = ? where family_id = ? and expires_at > ?").run(now, familyId, now);
+}
+
 export async function joinFamily(code: string, fd: FormData) {
   const user = await getUser();
   if (!user) redirect(`/sign-in?next=/join/${code}`);
@@ -138,6 +145,7 @@ export async function joinFamily(code: string, fd: FormData) {
     for (const m of membershipsOf(user.id)) {
       if (m.family_id !== inv.family_id && m.role === "admin" && !m.demo && emptyFamily(m.family_id, user.id)) {
         db.prepare("update member set active = 0 where id = ?").run(m.id);
+        expireInvites(m.family_id);
         logChange(m.family_id, m.id, "member", m.id, "remove", { name: m.name, role: m.role }, null);
       }
     }
@@ -156,8 +164,12 @@ export async function changeRole(memberId: string, role: "admin" | "caretaker") 
     | { name: string; role: string }
     | undefined;
   if (!m || m.role === role) return;
-  db.prepare("update member set role = ? where id = ?").run(role, memberId);
-  logChange(me.family_id, me.id, "member", memberId, "update", { name: m.name, role: m.role }, { name: m.name, role });
+  db.transaction(() => {
+    db.prepare("update member set role = ? where id = ?").run(role, memberId);
+    // Only employers make invites: someone who is no longer one loses the unused invites they made here
+    if (role === "caretaker") expireInvites(me.family_id, memberId);
+    logChange(me.family_id, me.id, "member", memberId, "update", { name: m.name, role: m.role }, { name: m.name, role });
+  })();
   done();
 }
 
@@ -166,6 +178,7 @@ export async function deleteEmptyFamily() {
   const { user, me } = await requireAdmin();
   if (me.demo || !emptyFamily(me.family_id, user.id)) return;
   db.prepare("update member set active = 0 where id = ?").run(me.id);
+  expireInvites(me.family_id); // a closed household takes no one in
   logChange(me.family_id, me.id, "member", me.id, "remove", { name: me.name, role: me.role }, null);
   (await cookies()).delete("fid");
   done("/home");
@@ -197,9 +210,7 @@ export async function removeMember(memberId: string) {
   db.transaction(() => {
     db.prepare("update member set active = 0 where id = ?").run(memberId);
     // Their unused invites for this household expire with them; invites in other households are untouched.
-    db.prepare("update invite set expires_at = ? where created_by = ? and family_id = ? and expires_at > ?").run(
-      Date.now(), memberId, me.family_id, Date.now(),
-    );
+    expireInvites(me.family_id, memberId);
     logChange(me.family_id, me.id, "member", memberId, "remove", m, null);
   })();
   done();

@@ -71,7 +71,7 @@ describe("habits", () => {
     const rows = habits().bySource;
     expect(rows[0]).toEqual({ source: "leona", households: 2, activated: 1 });
     expect(rows).toContainEqual({ source: null, households: 1, activated: 0 });
-    expect(rows).toContainEqual({ source: "x".repeat(60), households: 1, activated: 0 });
+    expect(rows).toContainEqual({ source: "(other)", households: 1, activated: 0 }); // not a well-formed code
     expect(rows).toHaveLength(3);
   });
 

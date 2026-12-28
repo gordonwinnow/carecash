@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isNativeApp } from "@/lib/native";
+import { refCode } from "@/lib/ref";
 
 const OLD_HOST = "carecash.fly.dev";
 
@@ -40,7 +41,7 @@ export function proxy(req: NextRequest) {
   const raw = (p.get("ref") || p.get("utm_source") || "").trim().toLowerCase();
   const campaign = (p.get("utm_campaign") || "").trim().toLowerCase();
   const ref = [raw, campaign].filter(Boolean).join(":");
-  if (raw && /^[a-z0-9_:.-]{1,60}$/.test(ref)) {
+  if (raw && refCode(ref)) {
     res.cookies.set("cc_ref", ref, { maxAge: 90 * 24 * 3600, path: "/", sameSite: "lax", httpOnly: true, secure: req.nextUrl.protocol === "https:" });
   }
   return res;

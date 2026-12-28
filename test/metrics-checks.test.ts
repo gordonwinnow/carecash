@@ -6,6 +6,7 @@ import { timeAt } from "./fake";
 import { as, form, household, member } from "./seed";
 
 vi.mock("@/lib/auth", async () => (await import("./fake")).fakeAuth());
+afterEach(() => vi.unstubAllEnvs());
 
 const HOUR = 3600_000;
 
@@ -43,6 +44,48 @@ describe("stalled", () => {
     bare(47); // too new to call stalled
     bare(100, true); // demo households never count
     expect(stalled().noCaregiver48h).toEqual({ total: 3, noInvite: 1, inviteOpen: 1, inviteExpired: 1 });
+  });
+
+  it("lists those households oldest first by age, invite state, owner, source and activity, with no ids or names", async () => {
+    db.exec("create table if not exists user (id text primary key, email text)");
+    const open = bare(50); // made first, but younger
+    invite(open.familyId, open.admin.memberId, 24);
+    const old = bare(24 * 9);
+    db.prepare("update family set source = ? where id = ?").run("threads", old.familyId);
+    db.prepare("insert or ignore into user (id, email) values (?, ?)").run(old.admin.userId, `${old.admin.userId}@test.local`);
+    const lapsed = bare(24 * 5);
+    invite(lapsed.familyId, lapsed.admin.memberId, -24);
+    as(lapsed.admin, lapsed.familyId);
+    await addExpenseInstant(form({ amount: "80", category: "food" }));
+    bare(47);
+    bare(100, true);
+    expect(stalled().noCaregiver48hHouseholds.map((h) => h.owner)).toEqual([null, null, null]); // no owner list: can't tell
+    vi.stubEnv("OWNER_EMAILS", `${old.admin.userId}@test.local`);
+    const list = stalled().noCaregiver48hHouseholds;
+    expect(list).toEqual([
+      { age: "7-13d", invite: "none", owner: true, source: "(few)", recorded: false },
+      { age: "2-6d", invite: "expired", owner: false, source: null, recorded: true },
+      { age: "2-6d", invite: "open", owner: false, source: null, recorded: false },
+    ]);
+    for (const id of [old.familyId, open.familyId, lapsed.familyId, old.admin.userId]) expect(JSON.stringify(list)).not.toContain(id);
+    expect(JSON.stringify(list)).not.toContain("test.local");
+  });
+
+  it("shows a source in the list only when 3 or more households share it", () => {
+    for (const h of [bare(72), bare(80), bare(90)]) db.prepare("update family set source = 'threads' where id = ?").run(h.familyId);
+    const one = bare(100);
+    db.prepare("update family set source = 'flyer' where id = ?").run(one.familyId);
+    const shown = stalled().noCaregiver48hHouseholds.map((h) => h.source);
+    expect(shown.filter((s) => s === "threads")).toHaveLength(3);
+    expect(shown).toContain("(few)");
+    expect(shown).not.toContain("flyer");
+  });
+
+  it("lists at most 20 households", () => {
+    for (let i = 0; i < 22; i++) bare(72 + i);
+    const list = stalled().noCaregiver48hHouseholds;
+    expect(list).toHaveLength(20);
+    expect(list[0].age).toBe("2-6d");
   });
 
   it("counts a caregiver who joined 72+ hours ago and has logged nothing", async () => {

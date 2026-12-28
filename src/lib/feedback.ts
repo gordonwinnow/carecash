@@ -7,14 +7,8 @@ export const FEEDBACK_STATUSES = ["new", "planned", "doing", "done", "declined"]
 export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
 export type Feedback = { id: string; user_id: string; family_id: string | null; name: string | null; body: string; photo: string | null; status: FeedbackStatus; reply: string | null; created_at: number; updated_at: number };
 
-const ownerEmails = () => (process.env.OWNER_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-
-/** Account ids of the app's owners (OWNER_EMAILS). */
-export function ownerUserIds() {
-  const list = ownerEmails();
-  if (!list.length) return [];
-  return (db.prepare(`select id from user where lower(email) in (${list.map(() => "?").join(",")})`).all(...list) as { id: string }[]).map((r) => r.id);
-}
+/** Account ids of the app's owners: who is told about new feedback (lib/owners.ts). */
+export { ownerUserIds } from "./owners";
 
 /** Sets a status and reply. The sender gets a push when either changed. Returns false when there is no such feedback. */
 export function updateFeedback(id: string, status: string, reply: string | null) {

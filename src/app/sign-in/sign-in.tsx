@@ -127,7 +127,7 @@ export function SignIn({ next, enabled, signUp = false, invitedBy, failed = fals
               <Mail size={20} /> {t("email")}
             </button>
             {enabled.line && (
-              <button className="btn min-h-13 flex-1 text-lg text-white" style={{ background: "#06C755" }} disabled={busy} onClick={() => social("line")}>
+              <button className="btn min-h-13 flex-1 text-lg text-white" style={{ background: "#00873C" }} disabled={busy} onClick={() => social("line")}>
                 <span className="font-black">LINE</span>
               </button>
             )}

@@ -26,7 +26,7 @@ export async function SiteHeader({ copy = LANDING["zh-TW"], picker = false }: { 
             <LanguagePicker compact />
           </div>
         )}
-        <Link href="/guide" className={`${picker ? "hidden sm:inline-flex" : "inline-flex whitespace-nowrap"} min-h-11 items-center text-sm font-bold text-muted hover:text-ink`}>{copy.nav.guide}</Link>
+        <Link href={copy.nav.guideHref ?? "/guide"} className={`${picker ? "hidden sm:inline-flex" : "inline-flex whitespace-nowrap"} min-h-11 items-center text-sm font-bold text-muted hover:text-ink`}>{copy.nav.guide}</Link>
         {user ? (
           <Link href={me ? "/home" : "/start"} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent-strong px-4 text-sm font-bold text-white [box-shadow:var(--shadow)]">{copy.nav.openApp}</Link>
         ) : (
@@ -42,7 +42,7 @@ export function SiteFooter({ copy = LANDING["zh-TW"] }: { copy?: LandingCopy }) 
     <footer className="mx-auto max-w-5xl px-4 pb-10 pt-6 text-sm text-muted">
       <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-6">
         <span>© {new Date().getFullYear()} CareCash <span lang="zh-Hant">家用金</span></span>
-        <Link href="/guide" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.guideFooter}</Link>
+        <Link href={copy.nav.guideHref ?? "/guide"} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.guideFooter}</Link>
         <Link href="/partners" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.partners}</Link>
         <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{copy.nav.privacy}</Link>
         <a href="https://www.instagram.com/carecash.me/" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" rel="noopener" target="_blank">Instagram</a>

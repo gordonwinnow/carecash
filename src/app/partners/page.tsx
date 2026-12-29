@@ -93,7 +93,7 @@ export default function Partners() {
           <h2 className="text-3xl font-extrabold">預約 15 分鐘介紹</h2>
           <p className="mt-3 text-lg text-muted">或先自己試用：登入頁點「以雇主試用」或「以看護試用」，不用註冊。</p>
           <div className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
-            {line && <a href={line} className="btn text-white" style={{ background: "#06C755" }}>LINE 聯絡我們</a>}
+            {line && <a href={line} className="btn text-white" style={{ background: "#00873C" }}>LINE 聯絡我們</a>}
             {email && <a href={mailto} className="btn-primary">Email 聯絡我們</a>}
             <Link href="/sign-in#demo" className="btn-soft">先試用看看</Link>
           </div>

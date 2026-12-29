@@ -43,7 +43,7 @@ export function InstallLink({ className = "" }: { className?: string }) {
     <>
       <button
         type="button"
-        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-accent ${className}`}
+        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-accent-ink ${className}`}
         onClick={async () => {
           if (deferred) {
             await deferred.prompt();

@@ -90,7 +90,7 @@ export function InvitePanel({ auto, salary = false }: { auto?: "admin" | "careta
           <a className="btn text-white" style={{ background: "#128C4B" }} href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer">
             {t("sendWhatsApp")}
           </a>
-          <a className="btn text-white" style={{ background: "#06C755" }} href={`https://line.me/R/share?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer">
+          <a className="btn text-white" style={{ background: "#00873C" }} href={`https://line.me/R/share?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer">
             {t("sendLine")}
           </a>
           <button

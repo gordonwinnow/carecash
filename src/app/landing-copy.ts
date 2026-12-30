@@ -7,7 +7,7 @@ import type { Lang } from "@/lib/i18n";
  */
 export type LandingCopy = {
   meta: { title: string; description: string };
-  nav: { guide: string; signIn: string; openApp: string; partners: string; privacy: string; guideFooter: string };
+  nav: { guide: string; signIn: string; openApp: string; partners: string; privacy: string; guideFooter: string; /** Where "guide" goes; the Chinese employer guide at /guide when unset. */ guideHref?: string };
   hero: { badge: string; title1: string; title2: string; sub: string; cta: string; note: string };
   pains: { title: string; items: string[]; note: string };
   steps: { title: string; items: { t: string; d: string }[] };
@@ -138,7 +138,7 @@ const id: LandingCopy = {
     title: "CareCash | Catatan uang belanja untuk majikan dan perawat (gratis)",
     description: "Untuk keluarga dengan perawat di Taiwan: perawat mencatat belanja dengan foto struk, setiap serah terima uang dikonfirmasi kedua pihak, dan saldo bisa dilihat kapan saja. 10 bahasa, gratis.",
   },
-  nav: { guide: "Panduan", signIn: "Masuk", openApp: "Buka aplikasi", partners: "Untuk agensi", privacy: "Privasi", guideFooter: "Panduan" },
+  nav: { guide: "Panduan", signIn: "Masuk", openApp: "Buka aplikasi", partners: "Untuk agensi", privacy: "Privasi", guideFooter: "Panduan", guideHref: "/id/panduan/uang-belanja" },
   hero: {
     badge: "Untuk keluarga dengan perawat atau asisten rumah tangga",
     title1: "Uang belanja,",

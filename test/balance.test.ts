@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { householdBalance } from "@/lib/ctx";
 import { historyOf } from "@/lib/audit";
-import { dayKey, monthStart, movedDate } from "@/lib/format";
+import { dayKey, monthKey, monthStart, movedDate } from "@/lib/format";
 import {
   ackCash, addExpenseInstant, deleteCash, deleteExpense, giveCashInstant, removeMember, updateCash, updateExpense,
 } from "@/app/actions";
@@ -39,7 +39,7 @@ async function spend(p: { userId: string; memberId: string }, familyId: string, 
 describe("household balance: handovers in, expenses out", () => {
   it("starts at zero", () => {
     const h = household();
-    expect(householdBalance(h.familyId)).toEqual({ carry: 0, received: 0, pending: 0, spent: 0, week: 0, left: 0 });
+    expect(householdBalance(h.familyId)).toEqual({ carry: 0, received: 0, pending: 0, spent: 0, left: 0 });
   });
 
   it("counts employer cash only once the caretaker acknowledges it", async () => {
@@ -66,7 +66,7 @@ describe("household balance: handovers in, expenses out", () => {
     await spend(h.caretaker, h.familyId, 320);
     as(h.admin, h.familyId);
     await addExpenseInstant(form({ amount: "180", category: "daily", payer: h.admin.memberId }));
-    expect(householdBalance(h.familyId)).toMatchObject({ received: 5000, spent: 500, week: 500, left: 4500 });
+    expect(householdBalance(h.familyId)).toMatchObject({ received: 5000, spent: 500, left: 4500 });
   });
 
   it("rounds amounts and refuses zero, negative and absurd ones", async () => {
@@ -234,7 +234,7 @@ describe("one household cannot touch another", () => {
   });
 });
 
-describe("month and week windows (Taiwan time)", () => {
+describe("the month window (Taiwan time)", () => {
   it("the month starts at midnight in Taipei, even while it is still last month in UTC", () => {
     timeAt("2026-11-30T23:30:00Z"); // 07:30 on Dec 1 in Taipei
     expect(monthStart()).toBe(Date.parse("2026-12-01T00:00:00+08:00"));
@@ -244,17 +244,44 @@ describe("month and week windows (Taiwan time)", () => {
     expect(monthStart()).toBe(Date.parse("2027-01-01T00:00:00+08:00"));
   });
 
-  it("on the 1st the month total is $0 but last week's spending still shows, and the money left is unchanged", async () => {
+  it("on the 1st the month total is $0 and the money left is unchanged", async () => {
     const h = household();
     timeAt("2026-11-20T10:00:00+08:00");
     await handover(h, 5000);
     timeAt("2026-11-30T21:00:00+08:00");
     await spend(h.caretaker, h.familyId, 300);
     timeAt("2026-12-01T00:30:00+08:00");
-    expect(householdBalance(h.familyId)).toEqual({ carry: 4700, received: 0, pending: 0, spent: 0, week: 300, left: 4700 });
+    expect(householdBalance(h.familyId)).toEqual({ carry: 4700, received: 0, pending: 0, spent: 0, left: 4700 });
 
     await spend(h.caretaker, h.familyId, 200);
-    expect(householdBalance(h.familyId)).toMatchObject({ spent: 200, week: 500, left: 4500 });
+    expect(householdBalance(h.familyId)).toMatchObject({ spent: 200, left: 4500 });
+  });
+
+  it("spending at 23:59 on the last day in Taipei counts for that month, at 00:00 on the 1st for the new one", async () => {
+    const h = household();
+    timeAt("2026-12-05T10:00:00+08:00");
+    await handover(h, 5000);
+    timeAt("2026-12-31T23:59:00+08:00");
+    await spend(h.caretaker, h.familyId, 120);
+    expect(householdBalance(h.familyId).spent).toBe(120);
+    timeAt("2027-01-01T00:00:00+08:00");
+    await spend(h.caretaker, h.familyId, 80);
+    expect(householdBalance(h.familyId)).toMatchObject({ spent: 80, left: 4800 });
+  });
+
+  it("the month total on home equals this month's spending on the 紀錄 page (expenses grouped by Taiwan month)", async () => {
+    const h = household();
+    timeAt("2026-12-05T10:00:00+08:00");
+    await handover(h, 9000);
+    timeAt("2026-12-31T22:00:00+08:00");
+    await spend(h.caretaker, h.familyId, 300);
+    timeAt("2027-01-02T09:00:00+08:00");
+    await spend(h.caretaker, h.familyId, 450);
+    await spend(h.admin, h.familyId, 250);
+    const rows = db.prepare("select amount, spent_at from expense where family_id = ?").all(h.familyId) as { amount: number; spent_at: number }[];
+    const thisMonth = rows.filter((r) => monthKey(r.spent_at) === monthKey(Date.now())).reduce((a, r) => a + r.amount, 0);
+    expect(thisMonth).toBe(700);
+    expect(householdBalance(h.familyId).spent).toBe(thisMonth);
   });
 
   it("cash acknowledged this month is 'received'; last month's is in the carry-over", async () => {
@@ -266,13 +293,14 @@ describe("month and week windows (Taiwan time)", () => {
     expect(householdBalance(h.familyId)).toMatchObject({ carry: 1000, received: 2000, left: 3000 });
   });
 
-  it("the week line covers the last 7 days only", async () => {
+  it("the month line counts the whole month, not only the last 7 days", async () => {
     const h = household();
     timeAt("2026-12-01T12:00:00+08:00");
     await spend(h.caretaker, h.familyId, 100);
-    timeAt("2026-12-08T12:00:01+08:00");
+    timeAt("2026-12-20T12:00:00+08:00");
     await spend(h.caretaker, h.familyId, 40);
-    expect(householdBalance(h.familyId)).toMatchObject({ spent: 140, week: 40 });
+    expect(householdBalance(h.familyId)).not.toHaveProperty("week");
+    expect(householdBalance(h.familyId)).toMatchObject({ spent: 140 });
   });
 
   it("moving an expense back to last month moves it out of this month's total", async () => {

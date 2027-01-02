@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  /* One family everywhere: the phone's own font, which covers Chinese, Vietnamese, Thai and the rest */
+  --font-sans: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-sunk: var(--sunk);

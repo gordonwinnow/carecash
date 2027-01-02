@@ -47,17 +47,17 @@ const zh: LandingCopy = {
   features: {
     title: "家用金需要的，都在這裡",
     items: [
-      { t: "交錢收錢，雙方確認", d: "你給錢，看護按「已收到」；看護說收到錢，你按「確認」。不再有「我明明給了」的爭議。" },
-      { t: "收據拍照保存", d: "每筆支出都附收據照片，按月份整理，隨時回頭查。" },
+      { t: "交錢收錢，雙方確認", d: "你給錢，看護按「我收到了」；看護說收到錢，你按「對，是我給的」。不再有「我明明給了」的爭議。" },
+      { t: "收據拍照保存", d: "拍下收據就存好，按月份整理，隨時回頭查。" },
       { t: "餘額一眼看清", d: "上月剩餘＋本月給的－本月花的，自動算好，雙方看到同一個數字。" },
       { t: "家用金快用完提醒", d: "餘額低於你設定的金額時，手機推播通知你。" },
       { t: "兄弟姊妹一起管", d: "邀請家人一起看帳、一起出家用金，費用分攤清清楚楚。" },
       { t: "發票載具條碼", d: "看護結帳時出示家裡的手機條碼，發票自動歸戶，中獎不漏接。" },
       { t: "薪資與健檢紀錄", d: "薪水、健檢等費用集中記錄，可選擇是否讓看護看到。" },
-      { t: "每次修改都有紀錄", d: "新增、修改、刪除都留下歷史，誰改了什麼一清二楚。" },
+      { t: "每次修改都有紀錄", d: "家用金、花費、薪資與健檢紀錄的新增、修改、刪除都留下歷史，誰改了什麼一清二楚。" },
     ],
   },
-  fair: { title: "對看護也公平", body: "看護用自己的語言操作，每一筆收到的錢都有雙方確認、每一筆支出都有收據。清楚的帳，保護你，也保護她。" },
+  fair: { title: "對看護也公平", body: "看護用自己的語言操作，每一筆收到的錢都有雙方確認、每一筆支出都有紀錄。清楚的帳，保護你，也保護她。" },
   faq: {
     title: "常見問題",
     items: [
@@ -65,7 +65,7 @@ const zh: LandingCopy = {
       { q: "需要下載 App 嗎？", a: "不用。手機瀏覽器打開就能用，也可以「加到主畫面」，像 App 一樣一鍵開啟。" },
       { q: "看護不會中文怎麼辦？", a: "每個人可以選自己的語言：印尼文、越南文、菲律賓文、泰文、英文等 10 種語言。你看中文，她看她的母語，記的是同一本帳。" },
       { q: "家裡的帳誰看得到？", a: "只有你邀請的家人和看護。薪資與健康紀錄預設只有雇主看得到。" },
-      { q: "家裡有兩位看護可以嗎？", a: "可以。每位看護各自有自己的家用金餘額。" },
+      { q: "家裡有兩位看護可以嗎？", a: "可以。兩位看護共用家裡的一個餘額，每筆錢都標明是誰給、誰花的。" },
       { q: "可以先試用看看嗎？", a: "可以。登入頁有「以雇主試用」和「以看護試用」，不用註冊就能看到範例資料。" },
     ],
     brokerQ: "我是仲介公司，可以推薦給雇主嗎？",
@@ -105,17 +105,17 @@ const en: LandingCopy = {
   features: {
     title: "Everything household cash needs",
     items: [
-      { t: "Both sides confirm", d: "You give cash, she taps “I received it”; she says she got cash, you tap “Confirm”. No more “but I gave it to you”." },
-      { t: "Receipt photos", d: "Every expense has its receipt photo, organised by month." },
+      { t: "Both sides confirm", d: "You give cash, she taps “I received it”; she says she got cash, you tap “Yes, I gave it”. No more “but I gave it to you”." },
+      { t: "Receipt photos", d: "Snap the receipt and it's kept, organised by month." },
       { t: "Balance at a glance", d: "Last month's leftover + given this month − spent this month, worked out for you. Both see the same number." },
       { t: "Low-cash alerts", d: "A push notification when the balance drops below the amount you set." },
       { t: "Share with siblings", d: "Invite family to see the account and chip in, so cost-sharing stays clear." },
       { t: "E-invoice barcode", d: "Your caregiver shows the family's mobile barcode at checkout, so every receipt lands in your carrier." },
       { t: "Salary and health records", d: "Keep salary and health-check costs in one place, shared with your caregiver only if you choose." },
-      { t: "Full change history", d: "Every add, edit and delete is kept, so you always know who changed what." },
+      { t: "Full change history", d: "Every add, edit and delete of cash, expenses, and salary and health records is kept, so you always know who changed what." },
     ],
   },
-  fair: { title: "Fair to your caregiver too", body: "She uses the app in her own language. Every cash handover is confirmed by both sides and every expense has a receipt. Clear accounts protect you, and protect her." },
+  fair: { title: "Fair to your caregiver too", body: "She uses the app in her own language. Every cash handover is confirmed by both sides and every expense is on record. Clear accounts protect you, and protect her." },
   faq: {
     title: "Questions",
     items: [
@@ -123,7 +123,7 @@ const en: LandingCopy = {
       { q: "Do I need to download an app?", a: "No. It opens in your phone's browser, and you can add it to your home screen to open it like an app." },
       { q: "My caregiver doesn't read Chinese", a: "Everyone picks their own language, from 10 including Bahasa Indonesia, Tiếng Việt, Tagalog, Thai and English. You each read your own language; it's the same account." },
       { q: "Who can see our account?", a: "Only the family members and caregivers you invite. Salary and health records are visible to employers only by default." },
-      { q: "We have two caregivers", a: "No problem. Each caregiver has her own cash balance." },
+      { q: "We have two caregivers", a: "No problem. They share the household's one balance, and every entry shows who gave or spent it." },
       { q: "Can I try it first?", a: "Yes. On the sign-in page, try it as an employer or as a caregiver with sample data, no sign-up needed." },
     ],
     brokerQ: "I'm an agency. Can I recommend it to employers?",
@@ -163,17 +163,17 @@ const id: LandingCopy = {
   features: {
     title: "Semua yang dibutuhkan untuk uang belanja",
     items: [
-      { t: "Dikonfirmasi kedua pihak", d: "Majikan memberi uang, perawat tekan “Sudah saya terima”; perawat terima uang, majikan tekan “Konfirmasi”. Tidak ada lagi “tapi saya sudah kasih”." },
-      { t: "Foto struk tersimpan", d: "Setiap belanja ada foto struknya, tersusun per bulan." },
+      { t: "Dikonfirmasi kedua pihak", d: "Majikan memberi uang, perawat tekan “Sudah saya terima”; perawat terima uang, majikan tekan “Ya, saya yang memberi”. Tidak ada lagi “tapi saya sudah kasih”." },
+      { t: "Foto struk tersimpan", d: "Foto struk langsung tersimpan, tersusun per bulan." },
       { t: "Saldo langsung terlihat", d: "Sisa bulan lalu + uang bulan ini − belanja bulan ini, dihitung otomatis. Kedua pihak melihat angka yang sama." },
       { t: "Pengingat uang menipis", d: "Notifikasi saat saldo di bawah jumlah yang diatur." },
       { t: "Bisa dikelola bersama keluarga", d: "Anggota keluarga bisa ikut melihat dan ikut memberi uang belanja." },
       { t: "Barcode e-invoice", d: "Tunjukkan barcode keluarga saat membayar, struk elektronik langsung tersimpan." },
       { t: "Catatan gaji dan kesehatan", d: "Gaji dan biaya cek kesehatan tercatat di satu tempat." },
-      { t: "Riwayat setiap perubahan", d: "Setiap tambah, ubah dan hapus tercatat, jelas siapa mengubah apa." },
+      { t: "Riwayat setiap perubahan", d: "Setiap tambah, ubah dan hapus uang, belanja, serta catatan gaji dan kesehatan tercatat, jelas siapa mengubah apa." },
     ],
   },
-  fair: { title: "Adil untuk perawat juga", body: "Perawat memakai aplikasi dalam bahasanya sendiri. Setiap uang yang diterima dikonfirmasi kedua pihak dan setiap belanja ada struknya. Catatan yang jelas melindungi majikan, dan melindungi perawat." },
+  fair: { title: "Adil untuk perawat juga", body: "Perawat memakai aplikasi dalam bahasanya sendiri. Setiap uang yang diterima dikonfirmasi kedua pihak dan setiap belanja tercatat. Catatan yang jelas melindungi majikan, dan melindungi perawat." },
   faq: {
     title: "Pertanyaan",
     items: [
@@ -181,7 +181,7 @@ const id: LandingCopy = {
       { q: "Perlu mengunduh aplikasi?", a: "Tidak. Buka saja di browser HP, dan bisa ditambahkan ke layar utama seperti aplikasi." },
       { q: "Perawat tidak bisa bahasa Mandarin?", a: "Setiap orang memilih bahasanya sendiri dari 10 bahasa. Majikan membaca bahasa Mandarin, perawat membaca bahasanya sendiri, catatannya sama." },
       { q: "Siapa yang bisa melihat catatan?", a: "Hanya anggota keluarga dan perawat yang diundang. Catatan gaji dan kesehatan awalnya hanya untuk majikan." },
-      { q: "Ada dua perawat di rumah?", a: "Bisa. Setiap perawat punya saldo uang belanja sendiri." },
+      { q: "Ada dua perawat di rumah?", a: "Bisa. Keduanya memakai satu saldo rumah, dan setiap catatan menunjukkan siapa yang memberi atau memakai." },
       { q: "Bisa dicoba dulu?", a: "Bisa. Di halaman masuk, coba sebagai majikan atau perawat dengan contoh data, tanpa daftar." },
     ],
     brokerQ: "Saya dari agensi. Bisa merekomendasikan ke majikan?",
@@ -221,17 +221,17 @@ const vi: LandingCopy = {
   features: {
     title: "Mọi thứ cần cho tiền chợ",
     items: [
-      { t: "Hai bên cùng xác nhận", d: "Bạn đưa tiền, người chăm sóc bấm “Đã nhận”; họ nhận tiền, bạn bấm “Xác nhận”. Không còn cảnh “tôi đã đưa rồi mà”." },
-      { t: "Lưu ảnh hóa đơn", d: "Mỗi khoản chi đều có ảnh hóa đơn, sắp xếp theo tháng." },
+      { t: "Hai bên cùng xác nhận", d: "Bạn đưa tiền, người chăm sóc bấm “Tôi đã nhận”; họ nhận tiền, bạn bấm “Đúng, tôi đã đưa”. Không còn cảnh “tôi đã đưa rồi mà”." },
+      { t: "Lưu ảnh hóa đơn", d: "Chụp hóa đơn là lưu lại, sắp xếp theo tháng." },
       { t: "Số dư rõ ngay", d: "Dư tháng trước + tiền tháng này − chi tháng này, tự động tính. Hai bên thấy cùng một con số." },
       { t: "Nhắc khi sắp hết tiền", d: "Thông báo khi số dư xuống dưới mức bạn đặt." },
       { t: "Cả nhà cùng quản lý", d: "Mời người thân cùng xem và cùng góp tiền, chia sẻ chi phí rõ ràng." },
       { t: "Mã vạch hóa đơn điện tử", d: "Đưa mã vạch của gia đình khi thanh toán, hóa đơn tự động được lưu." },
       { t: "Ghi chép lương và khám sức khỏe", d: "Lương và chi phí khám sức khỏe được ghi ở một nơi." },
-      { t: "Lưu lại mọi thay đổi", d: "Mỗi lần thêm, sửa, xóa đều được lưu, rõ ai đã thay đổi gì." },
+      { t: "Lưu lại mọi thay đổi", d: "Mỗi lần thêm, sửa, xóa tiền, khoản chi, lương và hồ sơ sức khỏe đều được lưu, rõ ai đã thay đổi gì." },
     ],
   },
-  fair: { title: "Công bằng cho cả người chăm sóc", body: "Người chăm sóc dùng ứng dụng bằng ngôn ngữ của mình. Mỗi khoản tiền nhận đều được hai bên xác nhận, mỗi khoản chi đều có hóa đơn. Sổ sách rõ ràng bảo vệ bạn, và bảo vệ cả họ." },
+  fair: { title: "Công bằng cho cả người chăm sóc", body: "Người chăm sóc dùng ứng dụng bằng ngôn ngữ của mình. Mỗi khoản tiền nhận đều được hai bên xác nhận, mỗi khoản chi đều được ghi lại. Sổ sách rõ ràng bảo vệ bạn, và bảo vệ cả họ." },
   faq: {
     title: "Câu hỏi thường gặp",
     items: [
@@ -239,7 +239,7 @@ const vi: LandingCopy = {
       { q: "Có cần tải ứng dụng không?", a: "Không. Mở trên trình duyệt điện thoại, có thể thêm vào màn hình chính như một ứng dụng." },
       { q: "Người chăm sóc không biết tiếng Trung?", a: "Mỗi người chọn ngôn ngữ của mình trong 10 ngôn ngữ. Mỗi người đọc bằng tiếng của mình, nhưng là cùng một sổ." },
       { q: "Ai xem được sổ của gia đình?", a: "Chỉ những người thân và người chăm sóc được mời. Lương và hồ sơ sức khỏe mặc định chỉ chủ nhà xem được." },
-      { q: "Nhà có hai người chăm sóc?", a: "Được. Mỗi người có số dư tiền chợ riêng." },
+      { q: "Nhà có hai người chăm sóc?", a: "Được. Hai người dùng chung một số dư của gia đình, mỗi khoản đều ghi rõ ai đưa, ai chi." },
       { q: "Có thể dùng thử trước không?", a: "Có. Ở trang đăng nhập, dùng thử với vai chủ nhà hoặc người chăm sóc với dữ liệu mẫu, không cần đăng ký." },
     ],
     brokerQ: "Tôi là công ty môi giới, có thể giới thiệu cho chủ nhà không?",

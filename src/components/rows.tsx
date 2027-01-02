@@ -57,7 +57,7 @@ export function EntryRow({
           </div>
         )}
       </div>
-      <div className={`tabular ml-2 shrink-0 text-right text-[17px] font-bold ${pending ? "text-muted" : income ? "text-good" : ""}`}>
+      <div className={`tabular ml-2 shrink-0 text-right text-[17px] font-semibold ${pending ? "text-muted" : income ? "text-good" : ""}`}>
         {/* Money in: green with +. Spending: − in the normal text color */}
         {income ? "+" : "−"}
         {amount}
@@ -81,12 +81,12 @@ export function RowList({ children }: { children: React.ReactNode }) {
 export function SectionHead({ title, right }: { title: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
-      <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+      <h2 className="text-[17px] font-semibold">{title}</h2>
       {right}
     </div>
   );
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="card text-center text-lg text-muted">{children}</p>;
+  return <p className="card text-center text-[17px] text-muted">{children}</p>;
 }

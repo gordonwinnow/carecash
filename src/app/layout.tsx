@@ -1,13 +1,10 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { I18nProvider } from "@/components/i18n";
 import { getLang } from "@/lib/ctx";
 import { ACCENTS, THEMES } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
-
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = THEMES.find((x) => x === c.get("theme")?.value) ?? "system";
   const accent = ACCENTS.find((x) => x === c.get("accent")?.value) ?? "green";
   return (
-    <html lang={lang} data-theme={theme} data-accent={accent} className={jakarta.variable}>
+    <html lang={lang} data-theme={theme} data-accent={accent}>
       <body className="min-h-dvh font-sans">
         <I18nProvider lang={lang}>{children}</I18nProvider>
       </body>

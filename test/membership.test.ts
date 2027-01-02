@@ -259,6 +259,41 @@ describe("removing a member expires the invites they created", () => {
     expect(count("member", "family_id = ?", h.familyId)).toBe(before);
   });
 
+  it("an employer moved to caretaker loses the unused invites they made; others' still work", async () => {
+    const h = household();
+    const boss2 = member(h.familyId, "admin");
+    const theirs = await codeOf(h.admin, h.familyId, "admin");
+    const kept = await codeOf(boss2, h.familyId, "caretaker");
+    as(boss2, h.familyId);
+    await changeRole(h.admin.memberId, "caretaker");
+    expect(row(h.admin.memberId).role).toBe("caretaker");
+    expect(await canJoin(theirs, h.familyId)).toBe(false);
+    expect(await canJoin(kept, h.familyId)).toBe(true);
+  });
+
+  it("a household closed as empty takes no one in with its old invites", async () => {
+    const fid = newId();
+    db.prepare("insert into family (id, name, created_at) values (?, 'Mistake', ?)").run(fid, Date.now());
+    const me = member(fid, "admin");
+    const code = await codeOf(me, fid, "caretaker");
+    as(me, fid);
+    await settle(deleteEmptyFamily());
+    expect(await canJoin(code, fid)).toBe(false);
+  });
+
+  it("a household closed when its only employer joins another takes no one in either", async () => {
+    const fid = newId();
+    db.prepare("insert into family (id, name, created_at) values (?, 'Mistake', ?)").run(fid, Date.now());
+    const me = member(fid, "admin");
+    const old = await codeOf(me, fid, "caretaker");
+    const h = household();
+    const join = await codeOf(h.admin, h.familyId, "caretaker");
+    as(me);
+    await settle(joinFamily(join, form({ name: "Sari" })));
+    expect(row(me.memberId).active).toBe(0);
+    expect(await canJoin(old, fid)).toBe(false);
+  });
+
   it("invites created by other members of the same household still work", async () => {
     const h = household();
     const boss2 = member(h.familyId, "admin");

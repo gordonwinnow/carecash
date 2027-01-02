@@ -1047,6 +1047,7 @@ const vi: Dict = {
   lowShowEmployer: "Sắp hết tiền? Cho chủ nhà xem",
   showEmployerHint: "Chạm vào một câu, câu đó sẽ hiện to bằng tiếng Trung cho chủ nhà xem.",
   tapToClose: "Chạm để đóng",
+  waitingFor: "Đang chờ {name} xác nhận {amount}",
   all: "Tất cả",
   delete: "Xóa",
   carrier: "Mã vạch hóa đơn điện tử",

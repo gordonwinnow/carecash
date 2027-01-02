@@ -69,10 +69,11 @@ Don't join or post without the founder's OK.
 - File: `growth/outreach/posting-queue.md` (29 items with URLs and paste-ready text). Follow its §5 "Laptop Claude prompt".
 - At most 2 posts a day. No links or product name on PTT. Log each item in its §4 status log, then commit and push.
 
-### 14–16. Sets 10–12 (approved by default)
+### 14–16. Sets 10–13 (approved by default)
 - `growth/content/social/2027-01-hiring-costs/`: IG Thu Jan 28; Threads Jan 26, 27, 30 (bio link stays on the costs overview article)
 - `growth/content/social/2027-02-money-phrases/`: IG Thu Feb 4 (before Lunar New Year's Eve); Threads Feb 2, 3, 9
 - `growth/content/social/2027-02-remote-parents/`: IG Thu Feb 18; Threads Feb 16, 17, 20
+- `growth/content/social/2027-02-cash-salary-records/` (set 13): IG Thu Feb 25; Threads Feb 23, 24, 27 (bio link that week: the salary disputes article)
 - Before scheduling each, check that its article URL opens.
 
 ### 18. Dec 29–Jan 10: own question posts (CC-10 step 3). Already scheduled: check only, schedule nothing
